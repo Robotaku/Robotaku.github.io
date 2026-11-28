@@ -26,7 +26,7 @@ export function setupHtml(): string {
           ? `<select data-field="difficulty" data-i="${i}" aria-label="難易度">
         <option value="easy"${s.difficulty === 'easy' ? ' selected' : ''}>かんたん</option>
         <option value="normal"${s.difficulty === 'normal' ? ' selected' : ''}>ふつう</option>
-        <option value="hard"${s.difficulty === 'hard' ? ' selected' : ''}>つよい</option>
+        ${s.role === 'chaser' ? `<option value="hard"${s.difficulty === 'hard' ? ' selected' : ''}>つよい</option>` : ''}
       </select>`
           : '<span class="seat-spacer"></span>'
       }

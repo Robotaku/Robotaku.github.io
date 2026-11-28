@@ -2,7 +2,7 @@
  * 逃走者Bot。追跡者から遠く、捕まりにくい駅へ逃げる。
  * ブラックチケットと2×カードは、危ないときだけ使う。
  */
-import { CHASER_TUNING, HARD_CHASER_TUNING, chaserMove } from './chaserBot';
+import { CHASER_TUNING, chaserMove } from './chaserBot';
 import type { ChaserTuning } from './chaserBot';
 import { distanceMatrix } from './distance';
 import { argBest, ticketCost } from './botUtil';
@@ -27,12 +27,14 @@ export interface FugitiveTuning {
 }
 /** ふつう: 先読みあり。追跡者は「ふつう」の強さと想定する */
 export const FUGITIVE_TUNING: FugitiveTuning = { lookahead: true, topK: 6, model: CHASER_TUNING };
-/** つよい: 候補を多めに試し、追跡者も「つよい」と想定して先読みする */
-export const HARD_FUGITIVE_TUNING: FugitiveTuning = { lookahead: true, topK: 8, model: HARD_CHASER_TUNING };
+/*
+ * 「つよい」逃走者は用意していない: 候補を多めに試し、追跡者も「つよい」と想定して先読みする案を測ったが、
+ * ふつうと差がなかった(追跡者2人・ふつう: 54% 対 54%、3人: 22% 対 20%。各100戦)。
+ */
 
-/** 手番の逃走者Botの難易度に合った調整値(かんたんは先読みしない) */
-function tuningFor(state: GameState): FugitiveTuning {
-  return state.players[state.turn].difficulty === 'hard' ? HARD_FUGITIVE_TUNING : FUGITIVE_TUNING;
+/** 逃走者Botの調整値。難易度「つよい」はふつうと同じ(かんたんは fugitiveMove の中で先読みしない) */
+function tuningFor(_state: GameState): FugitiveTuning {
+  return FUGITIVE_TUNING;
 }
 
 export function fugitiveMove(state: GameState, board: Board, rng: Rng, tuning: FugitiveTuning = tuningFor(state)): Move {

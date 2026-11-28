@@ -205,7 +205,10 @@ function onChange(e: Event): void {
       }
     } else if (field === 'role') {
       s.role = t.value as Role;
-      if (s.role === 'fugitive') ui.seats.forEach((o, j) => j !== i && o.role === 'fugitive' && (o.role = 'chaser'));
+      if (s.role === 'fugitive') {
+        ui.seats.forEach((o, j) => j !== i && o.role === 'fugitive' && (o.role = 'chaser'));
+        if (s.difficulty === 'hard') s.difficulty = 'normal'; // 逃走者Botに「つよい」はない
+      }
     } else if (field === 'difficulty') s.difficulty = t.value as Difficulty;
   }
   render();
