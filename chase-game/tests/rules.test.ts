@@ -163,3 +163,15 @@ describe('publicState(隠し情報)', () => {
     expect(Object.keys(p.log[0]).sort()).toEqual(['double', 'mode', 'revealedPos', 'round', 'turn']);
   });
 });
+
+describe('開始直後の状態', () => {
+  it('どんな席数・乱数でも、createGame は終局済みの状態を返さない', () => {
+    for (let n = 1; n <= 7; n++) {
+      for (let s = 1; s <= 400; s++) {
+        const seats: SeatConfig[] = [seat('fugitive'), ...Array.from({ length: n }, () => seat('chaser', true))];
+        const g = createGame(BOARD, seats, mulberry32(s * 2654435761 + n));
+        expect(g.winner, `n=${n}, s=${s}`).toBeNull();
+      }
+    }
+  });
+});

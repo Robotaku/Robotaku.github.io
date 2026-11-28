@@ -175,7 +175,7 @@ const edges: Edge[] = [
   { a: 29, b: 45, mode: 'ferry' },
 ];
 
-const fugitiveStarts: number[] = [2, 9, 26, 39, 47];
+const fugitiveStarts: number[] = [3, 9, 26, 39, 47];
 const chaserStarts: number[] = [1, 5, 7, 19, 22, 28, 33, 37, 43, 49];
 
 export const BOARD: Board = { stations, edges, fugitiveStarts, chaserStarts };

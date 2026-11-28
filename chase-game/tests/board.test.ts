@@ -210,4 +210,21 @@ describe('BOARD: 路線の長さ・乗換・開始位置', () => {
     const keys = lines.map((e) => pairKey(e.a, e.b));
     expect(new Set(keys).size, '路線の重複辺').toBe(keys.length);
   });
+
+  it('逃走者の開始駅は、追跡者の開始駅のどれとも(船を除く路線で)隣接しない', () => {
+    const nonFerryNeighbors = (id: number): Set<number> => {
+      const out = new Set<number>();
+      for (const e of BOARD.edges) {
+        if (e.mode === 'ferry') continue;
+        if (e.a === id) out.add(e.b);
+        if (e.b === id) out.add(e.a);
+      }
+      return out;
+    };
+    for (const f of BOARD.fugitiveStarts) {
+      const adjacentChasers = [...nonFerryNeighbors(f)].filter((nb) => BOARD.chaserStarts.includes(nb));
+      expect(adjacentChasers, `逃走者開始駅 ${f} に隣接する追跡者開始駅`).toEqual([]);
+      expect(nonFerryNeighbors(f).size, `逃走者開始駅 ${f} の船を除く隣接駅数`).toBeGreaterThanOrEqual(2);
+    }
+  });
 });
