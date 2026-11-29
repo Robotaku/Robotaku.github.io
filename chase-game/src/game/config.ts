@@ -38,10 +38,11 @@ export function doubleCardsFor(chaserCount: number): number {
 /**
  * 開始位置の散らばり(spawn.ts)。
  * ・TOLERANCE: 最も散らばった組の何割以上までを選択肢に入れるか(1に近いほど毎回ほぼ同じ配置になる)
- * ・FUGITIVE_WEIGHT: 追跡者と逃走者の開始駅の距離をどれだけ重視するか(0なら追跡者どうしの散らばりだけを見る)
+ * ・FUGITIVE_WEIGHT: 追跡者と逃走者の開始候補★の距離をどれだけ重視するか(0なら追跡者どうしの散らばりだけを見る)。
+ *   隠し情報のため、追跡者の開始駅は逃走者の実際の開始駅に依存させない(spawn.ts)。0のままが安全
  */
 export const SPAWN_TOLERANCE = 0.85;
-export const SPAWN_FUGITIVE_WEIGHT = 1;
+export const SPAWN_FUGITIVE_WEIGHT = 0;
 
 /**
  * ルールの標準値(上の定数・関数をまとめたもの)。マップは Board.rules で、一部だけ上書きできる。

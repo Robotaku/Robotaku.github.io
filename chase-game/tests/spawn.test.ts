@@ -66,14 +66,25 @@ describe('開始位置の散らばり [オリジナル]', () => {
     }
   });
 
-  it('追跡者と逃走者の開始駅は、2〜4人のとき約300px(約1.5列)以上離れる', () => {
-    for (let n = 2; n <= 4; n++) {
+  // 隠し情報: 追跡者の開始駅は公開されるので、逃走者の開始駅に依存してはいけない(依存すると、そこから逃走者の開始駅が推測できる)
+  it('追跡者の開始駅は、逃走者の開始候補★の並びや、どの★が選ばれるかに依存しない', () => {
+    const permuted = { ...BOARD, fugitiveStarts: [...BOARD.fugitiveStarts].reverse() };
+    for (let n = 2; n <= 5; n++) {
       for (let s = 1; s <= SEEDS; s++) {
-        const st = pickStarts(BOARD, n, mulberry32(s * 53 + n));
-        const nearest = Math.min(...st.chasers.map((c) => px(c, st.fugitive)));
-        expect(nearest, `追跡者${n}人 seed${s}`).toBeGreaterThanOrEqual(300);
+        const a = pickStarts(BOARD, n, mulberry32(s * 53 + n));
+        const b = pickStarts(permuted, n, mulberry32(s * 53 + n));
+        expect(b.chasers, `追跡者${n}人 seed${s}`).toEqual(a.chasers);
       }
     }
+  });
+
+  it('逃走者の開始駅は、追跡者の配置とは無関係に、★から一様に近い割合で選ばれる', () => {
+    const count = new Map<number, number>();
+    for (let s = 1; s <= 2000; s++) {
+      const st = pickStarts(BOARD, 3, mulberry32(s * 97 + 3));
+      count.set(st.fugitive, (count.get(st.fugitive) ?? 0) + 1);
+    }
+    for (const f of BOARD.fugitiveStarts) expect(count.get(f) ?? 0, `★${f}`).toBeGreaterThan(2000 / BOARD.fugitiveStarts.length / 2);
   });
 
   it('以前の「完全ランダム」より、散らばりが大きく改善している(2〜5人の平均で1.5倍以上)', () => {
