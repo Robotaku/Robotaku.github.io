@@ -12,7 +12,7 @@ import { MAX_SEATS, MIN_SEATS } from '../game/config';
 import { applyMove, createGame, legalMoves, validateSeats } from '../game/rules';
 import type { Board, Difficulty, GameState, Move, Role, SeatConfig, TicketKind } from '../game/types';
 import { getMap } from '../maps';
-import { dispName, modeLabel, stationLabel } from './format';
+import { dispName, hasNames, modeLabel, stationLabel } from './format';
 import { handoffHtml } from './screens/handoffScreen';
 import { playHtml } from './screens/playScreen';
 import { resultHtml } from './screens/resultScreen';
@@ -50,6 +50,7 @@ function startGame(): void {
 function proceed(): void {
   const g = ui.game!;
   ui.selected = null;
+  ui.inspect = null;
   if (g.winner) {
     ui.screen = 'result';
     ui.thinking = false;
@@ -162,6 +163,9 @@ function onClick(e: Event): void {
     case 'hint':
       ui.hint = !ui.hint;
       break;
+    case 'names':
+      ui.showNames = !ui.showNames;
+      break;
     case 'zoom-in':
       ui.zoom = Math.min(3, ui.zoom + 0.5);
       break;
@@ -223,7 +227,9 @@ function onInput(e: Event): void {
 
 function onStationTap(id: number): void {
   const g = ui.game;
-  if (!g || ui.thinking || g.winner) return;
+  // 地名のあるマップでは、どの地点をタップしても地名と読みが見られる(公開されている情報だけ)
+  if (hasNames(ui.board)) ui.inspect = id;
+  if (!g || ui.thinking || g.winner) return render();
   const p = g.players[g.turn];
   if (p.isBot || ui.holder !== g.turn) return;
   const moves = legalMoves(g, ui.board, g.turn);

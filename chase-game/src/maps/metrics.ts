@@ -90,6 +90,24 @@ export function cutPointsAndBridges(adj: Adj): { articulation: number; bridges: 
   return { articulation: art.size, bridges };
 }
 
+/** 辺(直線、または bulge のある曲線)と、点との最短距離 */
+export function edgeDistance(px: number, py: number, ax: number, ay: number, bx: number, by: number, bulge = 0): number {
+  if (!bulge) return segmentDistance(px, py, ax, ay, bx, by);
+  const dx = bx - ax;
+  const dy = by - ay;
+  const len = Math.hypot(dx, dy) || 1;
+  const cx = (ax + bx) / 2 + (-dy / len) * bulge;
+  const cy = (ay + by) / 2 + (dx / len) * bulge;
+  let best = Infinity;
+  for (let i = 0; i <= 60; i++) {
+    const t = i / 60;
+    const x = (1 - t) * (1 - t) * ax + 2 * t * (1 - t) * cx + t * t * bx;
+    const y = (1 - t) * (1 - t) * ay + 2 * t * (1 - t) * cy + t * t * by;
+    best = Math.min(best, Math.hypot(px - x, py - y));
+  }
+  return best;
+}
+
 function segmentDistance(px: number, py: number, ax: number, ay: number, bx: number, by: number): number {
   const dx = bx - ax;
   const dy = by - ay;
@@ -141,7 +159,7 @@ export function analyzeBoard(board: Board): BoardMetrics {
     const b = at.get(e.b)!;
     for (const s of stations) {
       if (s.id === e.a || s.id === e.b) continue;
-      minClearance = Math.min(minClearance, segmentDistance(s.x, s.y, a.x, a.y, b.x, b.y));
+      minClearance = Math.min(minClearance, edgeDistance(s.x, s.y, a.x, a.y, b.x, b.y, e.bulge));
     }
   }
 
@@ -178,6 +196,8 @@ export interface Profile {
   /** 非タクシー辺の両端の、タクシーでの距離の範囲 */
   busHop: [number, number];
   metroHopMin: number;
+  /** 鉄道の辺の長さの中央値の下限(最小を緩めたマップでも、全体として長距離であることを保証する) */
+  metroHopMedianMin: number;
   ferryHopMin: number;
   minMetroHubs: number;
   minSpacing: number;
@@ -194,6 +214,7 @@ export const DEFAULT_PROFILE: Profile = {
   meanPathAll: [2.6, 3.6],
   busHop: [2, 4],
   metroHopMin: 3,
+  metroHopMedianMin: 3,
   ferryHopMin: 2,
   minMetroHubs: 2,
   minSpacing: 58,
@@ -221,6 +242,11 @@ export function checkProfile(m: BoardMetrics, p: Profile = DEFAULT_PROFILE): str
   };
   bad('バス', m.hopLengths.bus, (h) => h >= p.busHop[0] && h <= p.busHop[1], `タクシー距離${p.busHop[0]}〜${p.busHop[1]}`);
   bad('鉄道', m.hopLengths.metro, (h) => h >= p.metroHopMin, `タクシー距離${p.metroHopMin}以上`);
+  if (m.hopLengths.metro.length) {
+    const sorted = [...m.hopLengths.metro].sort((a, b) => a - b);
+    const median = sorted[Math.floor(sorted.length / 2)];
+    if (median < p.metroHopMedianMin) out.push(`鉄道の辺の長さの中央値が短い: ${median}(${p.metroHopMedianMin}以上)`);
+  }
   bad('船', m.hopLengths.ferry, (h) => h >= p.ferryHopMin, `タクシー距離${p.ferryHopMin}以上`);
   if (m.metroHubs < p.minMetroHubs) out.push(`鉄道の乗換ハブ(3本以上)が少ない: ${m.metroHubs}(${p.minMetroHubs}以上)`);
   if (m.minSpacing < p.minSpacing) out.push(`駅どうしが近すぎる: ${m.minSpacing.toFixed(0)}px(${p.minSpacing}px以上)`);

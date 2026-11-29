@@ -147,7 +147,7 @@ for (const map of MAPS) {
           ui.game = gb;
           const b = playHtml();
           if (a !== b) differs++;
-          expect(a).toContain('現在地: 駅' + g.players[0].pos); // 本人には位置が見える
+          expect(a).toContain('現在地: ' + stationLabel(board, g.players[0].pos)); // 本人には位置が見える(地名のあるマップでは地名で)
         });
         expect(differs).toBeGreaterThan(3);
       });

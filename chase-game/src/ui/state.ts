@@ -26,6 +26,7 @@ export interface Ui {
   mapId: string; // 設定画面で選んでいるマップ
   board: Board; // いま遊んでいる(または次に遊ぶ)マップの盤面。ゲーム開始時に mapId から決める
   showNames: boolean; // 地名を盤面に全部表示するか(地名のあるマップだけ意味がある)
+  inspect: number | null; // タップして地名と読みを見ている地点(公開されている情報だけ。ゲームの操作とは別)
 }
 
 /** Botが1手指すまでの待ち時間(ミリ秒)。何をしたか見えるように少し間を置く。 */
@@ -51,7 +52,8 @@ export const ui: Ui = {
   doubleArmed: false,
   mapId: MAPS[0].board.id,
   board: MAPS[0].board,
-  showNames: false,
+  showNames: typeof window !== 'undefined' && window.innerWidth >= 700, // 広い画面は既定でオン、スマホは既定でオフ
+  inspect: null,
 };
 
 /** いま遊んでいるマップの定義(背景・ルール文の言い回し) */

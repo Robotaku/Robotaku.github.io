@@ -6,6 +6,7 @@
  * secretFugitivePos が渡されたとき(=逃走者本人の手番)にだけ描く。
  */
 import type { Board, EdgeMode, GameState, Mode } from '../game/types';
+import { LABEL_FONT, type Label } from './labels';
 
 export const CHASER_COLORS = ['#1e88e5', '#8e24aa', '#00897b', '#f4511e', '#6d4c41', '#3949ab', '#7cb342'];
 const MODE_COLOR: Record<EdgeMode, string> = { taxi: '#d9961a', bus: '#2e9e4f', metro: '#d32f2f', ferry: '#263238' };
@@ -27,6 +28,8 @@ export interface BoardViewOptions {
   candidates?: readonly number[];
   /** 終了画面で見せる逃走者の全軌跡 */
   trail?: readonly number[];
+  /** 地名ラベル(layoutLabels の結果)。渡したときだけ描く */
+  labels?: readonly Label[];
 }
 
 
@@ -54,8 +57,18 @@ export function renderBoardSvg(o: BoardViewOptions): string {
       const len = Math.hypot(dx, dy) || 1;
       const ox = (-dy / len) * MODE_OFFSET[mode];
       const oy = (dx / len) * MODE_OFFSET[mode];
+      const opacity = mode === 'taxi' ? ' stroke-opacity="0.75"' : '';
+      if (e.bulge) {
+        // 曲線(途中の駅を避けて描く)。制御点は、中点から垂直に bulge px
+        const cx = (a.x + b.x) / 2 + (-dy / len) * e.bulge;
+        const cy = (a.y + b.y) / 2 + (dx / len) * e.bulge;
+        parts.push(
+          `<path class="edge edge-${mode}" d="M${a.x} ${a.y} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${b.x} ${b.y}" fill="none" stroke="${MODE_COLOR[mode]}" stroke-width="${MODE_WIDTH[mode]}" stroke-linecap="round"${opacity}/>`,
+        );
+        continue;
+      }
       parts.push(
-        `<line class="edge edge-${mode}" x1="${a.x + ox}" y1="${a.y + oy}" x2="${b.x + ox}" y2="${b.y + oy}" stroke="${MODE_COLOR[mode]}" stroke-width="${MODE_WIDTH[mode]}" stroke-linecap="round"${mode === 'taxi' ? ' stroke-opacity="0.75"' : ''}/>`,
+        `<line class="edge edge-${mode}" x1="${a.x + ox}" y1="${a.y + oy}" x2="${b.x + ox}" y2="${b.y + oy}" stroke="${MODE_COLOR[mode]}" stroke-width="${MODE_WIDTH[mode]}" stroke-linecap="round"${opacity}/>`,
       );
     }
   }
@@ -117,6 +130,13 @@ export function renderBoardSvg(o: BoardViewOptions): string {
     parts.push(
       `<g class="reveal-mark" pointer-events="none"><rect x="${s.x - 17}" y="${s.y - 17}" width="34" height="34" transform="rotate(45 ${s.x} ${s.y})" fill="none" stroke="#6a1b9a" stroke-width="4"/><text x="${s.x}" y="${s.y - 24}" text-anchor="middle" font-size="13" font-weight="700" fill="#6a1b9a">R${pub.lastReveal.round}公開</text></g>`,
     );
+  }
+
+  // 地名(切替ボタンがオンのとき)。クリックは駅に通す(pointer-events: none)
+  if (o.labels?.length) {
+    parts.push(`<g class="st-names" pointer-events="none" font-size="${LABEL_FONT}" font-weight="700" fill="#212121" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke">`);
+    for (const l of o.labels) parts.push(`<text x="${l.x}" y="${l.y}" text-anchor="${l.anchor}">${l.text}</text>`);
+    parts.push('</g>');
   }
 
   // 追跡者

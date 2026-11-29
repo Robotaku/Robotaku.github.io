@@ -5,12 +5,17 @@
 import { rulesOf } from '../game/config';
 import type { Board } from '../game/types';
 import type { MapDef } from '../maps';
-import { modeLabel } from './format';
+import { modeLabel, stationLabel } from './format';
 import { currentMap, ui } from './state';
 
 export function rulesHtml(board: Board, map: MapDef): string {
   const r = rulesOf(board);
   const L = (k: Parameters<typeof modeLabel>[1]): string => modeLabel(board, k);
+  // 鉄道が3本以上集まる駅(乗換ハブ)の名前。ルール文の {hubs} に入れる
+  const railCount = new Map<number, number>();
+  for (const e of board.edges) if (e.mode === 'metro') for (const id of [e.a, e.b]) railCount.set(id, (railCount.get(id) ?? 0) + 1);
+  const hubs = [...railCount].filter(([, n]) => n >= 3).map(([id]) => stationLabel(board, id)).join('・');
+  const metroNote = map.ruleNotes.metro.replace('{hubs}', hubs);
   return `
 <h3>勝ち負け</h3>
 <ul>
@@ -29,7 +34,7 @@ export function rulesHtml(board: Board, map: MapDef): string {
 <ul>
   <li><span class="chip taxi">${L('taxi')}</span> 黄色い線。ほぼ全駅で使えます。</li>
   <li><span class="chip bus">${L('bus')}</span> ${map.ruleNotes.bus}</li>
-  <li><span class="chip metro">${L('metro')}</span> ${map.ruleNotes.metro}</li>
+  <li><span class="chip metro">${L('metro')}</span> ${metroNote}</li>
   <li>手段ごとにチケットの枚数が決まっていて、使うと1枚減ります。0枚の手段は使えません。</li>
   <li>追跡者(1人あたり): ${L('taxi')}${r.chaserTickets.taxi}・${L('bus')}${r.chaserTickets.bus}・${L('metro')}${r.chaserTickets.metro}</li>
   <li>逃走者: ${L('taxi')}${r.fugitiveTickets.taxi}・${L('bus')}${r.fugitiveTickets.bus}・${L('metro')}${r.fugitiveTickets.metro} から始まります。</li>

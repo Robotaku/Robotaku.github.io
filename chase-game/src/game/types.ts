@@ -29,7 +29,11 @@ export const MODE_LABEL: Record<TicketKind, string> = {
 
 /** 地点(駅・名所)。名前と読みは、実在の地名を使うマップだけが持つ */
 export interface Station { id: number; x: number; y: number; name?: string; kana?: string }
-export interface Edge { a: number; b: number; mode: EdgeMode }
+/**
+ * 辺(路線)。bulge があると、両端をつなぐ線が曲線になる(制御点を、線の中点から垂直に bulge px ずらす。
+ * 曲線の最も膨らんだ所は bulge/2)。途中の駅の真上を通る長い線を、駅から離して描くために使う。
+ */
+export interface Edge { a: number; b: number; mode: EdgeMode; bulge?: number }
 
 /**
  * ルールの数値。マップごとに上書きできる(Board.rules)。標準値は config.ts の DEFAULT_RULES。

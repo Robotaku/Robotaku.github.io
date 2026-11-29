@@ -9,14 +9,14 @@ import { MAX_SEATS } from '../src/game/config';
 import { adjacency } from '../src/game/rules';
 import type { Board } from '../src/game/types';
 import { MAPS } from '../src/maps';
-import { analyzeBoard, checkProfile, cutPointsAndBridges } from '../src/maps/metrics';
+import { DEFAULT_PROFILE, analyzeBoard, checkProfile, cutPointsAndBridges } from '../src/maps/metrics';
 
 for (const map of MAPS) {
   const board = map.board;
 
   describe(`マップ共通の検査 [${board.title}]`, () => {
     it('「遊べるデフォルメ」の合格基準を、1つも破っていない', () => {
-      expect(checkProfile(analyzeBoard(board))).toEqual([]);
+      expect(checkProfile(analyzeBoard(board), { ...DEFAULT_PROFILE, ...map.profile })).toEqual([]);
     });
 
     it('駅: idは1からNまで連続し重複がなく、座標は盤面(1000x700)の中にある', () => {
