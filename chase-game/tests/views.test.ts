@@ -10,9 +10,10 @@ import { applyMove, createGame, publicState } from '../src/game/rules';
 import { mulberry32 } from '../src/game/rng';
 import type { GameState, SeatConfig } from '../src/game/types';
 import type { FugitiveSecret as UiSecret, PlayView } from '../src/ui/view';
-import { MAPS, getMap } from '../src/maps';
+import { MAPS } from '../src/maps';
+import { type ClientUi, toPlayView } from '../src/ui/online/toView';
 import { chooseMove } from '../src/game/bot';
-import type { FugitiveSecret, GameView, PublicMeta, ServerView, Viewer } from '../server/core/protocol';
+import type { FugitiveSecret, PublicMeta, ServerView, Viewer } from '../server/core/protocol';
 import { buildView, chaserView, fugitiveView } from '../server/core/views';
 import { walk, withOtherSecrets } from './helpers';
 
@@ -121,16 +122,14 @@ describe('送信データの作り方の決まり', () => {
   });
 
   it('端末側で PlayView(画面のデータ)に変換できる', () => {
-    // 型の互換性: 送る形と画面の形がずれたら、ここが型エラーになる
+    // 変換は端末側の src/ui/online/toView.ts。送る形と画面の形がずれたら、そこが型エラーになる
     const sameSecret = (s: FugitiveSecret): UiSecret => s;
-    const toPlayView = (v: ServerView): Omit<PlayView, 'doubleArmed' | 'selected' | 'inspect' | 'hint' | 'zoom' | 'showNames' | 'showRules' | 'localDebugPos'> => {
-      const g: GameView = v.game!;
-      const map = getMap(v.mapId);
-      return { board: map.board, map, pub: g.pub, secret: g.secret ? sameSecret(g.secret) : null, myTurn: g.myTurn, moves: g.moves, canDouble: g.canDouble, pendingDouble: g.pendingDouble, feed: v.feed, turnName: g.turnName, waitingFor: g.waitingFor, thinking: g.thinking };
-    };
+    const client: ClientUi = { doubleArmed: false, selected: null, inspect: null, hint: false, zoom: 1, showNames: false, showRules: false };
     const board = MAPS[1].board;
     const g = createGame(board, seats(2), mulberry32(2));
-    const pv = toPlayView(JSON.parse(JSON.stringify(buildView(g, meta(board.id, g), fugitiveViewer))));
+    const pv: PlayView = toPlayView(JSON.parse(JSON.stringify(buildView(g, meta(board.id, g), fugitiveViewer))), client);
+    expect(sameSecret(pv.secret!)).toEqual({ pos: g.players[0].pos, tickets: g.players[0].tickets, doubleCards: g.players[0].doubleCards });
+    expect(pv.localDebugPos).toBeNull();
     expect(pv.board.id).toBe(board.id);
     expect(pv.secret!.pos).toBe(g.players[0].pos);
     expect(pv.turnName).toBe('F&lt;b&gt;'); // 名前はエスケープ済み
