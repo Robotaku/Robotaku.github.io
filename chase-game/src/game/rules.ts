@@ -10,10 +10,7 @@
  */
 import type { Board, EdgeMode, GameState, Move, Player, SeatConfig, Tickets } from './types';
 import { MODES } from './types';
-import {
-  CHASER_TICKETS, FUGITIVE_TICKETS, MAX_ROUNDS, MAX_SEATS, MIN_SEATS, REVEAL_ROUNDS,
-  TRANSFER_TICKETS, blackTicketsFor, doubleCardsFor,
-} from './config';
+import { MAX_SEATS, MIN_SEATS, rulesOf } from './config';
 import type { Rng } from './rng';
 import { pickStarts } from './spawn';
 
@@ -64,15 +61,21 @@ export function createGame(board: Board, seats: readonly SeatConfig[], rng: Rng)
     doubleCards,
   });
   const n = cSeats.length;
+  const rules = rulesOf(board);
   const { fugitive: fPos, chasers: starts } = pickStarts(board, n, rng);
+  const startTickets: Tickets = { ...rules.fugitiveTickets, black: rules.blackTickets(n) };
+  const startDoubleCards = rules.doubleCards(n);
   const players = [
-    mk(fSeat, fPos, { ...FUGITIVE_TICKETS, black: blackTicketsFor(n) }, doubleCardsFor(n), '逃走者'),
-    ...cSeats.map((s, i) => mk(s, starts[i], CHASER_TICKETS, 0, `追跡者${i + 1}`)),
+    mk(fSeat, fPos, startTickets, startDoubleCards, '逃走者'),
+    ...cSeats.map((s, i) => mk(s, starts[i], rules.chaserTickets, 0, `追跡者${i + 1}`)),
   ];
   const state: GameState = {
     round: 1,
-    maxRounds: MAX_ROUNDS,
-    revealRounds: [...REVEAL_ROUNDS],
+    maxRounds: rules.maxRounds,
+    revealRounds: [...rules.revealRounds],
+    startTickets: { ...startTickets },
+    startDoubleCards,
+    transferTickets: rules.transferTickets,
     players,
     turn: 0,
     pendingDouble: false,
@@ -191,7 +194,7 @@ export function applyMove(state: GameState, board: Board, move: Move): GameState
   } else {
     s.chaserMoves.push({ round: s.round, player: s.turn, to: move.to, mode: move.mode });
     // 原作のルール: 追跡者が使ったチケットは逃走者に渡る
-    if (TRANSFER_TICKETS && move.mode !== 'black') s.players[0].tickets[move.mode] += 1;
+    if (s.transferTickets && move.mode !== 'black') s.players[0].tickets[move.mode] += 1;
     if (move.to === s.players[0].pos) {
       s.winner = 'chaser';
       s.winReason = `${p.name}が逃走者を捕まえました。`;

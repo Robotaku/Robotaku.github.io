@@ -3,6 +3,7 @@ import { BOARD } from '../src/game/board';
 import { applyMove, createGame, legalMoves, publicState, adjacency } from '../src/game/rules';
 import { BASELINE_CHASER_TUNING, CHASER_TUNING, chaserMove, chooseMove, distanceMatrix, fugitiveMove, possibleFugitiveStations } from '../src/game/bot';
 import { mulberry32 } from '../src/game/rng';
+import { MAPS } from '../src/maps';
 import type { GameState, SeatConfig, Difficulty } from '../src/game/types';
 
 // 席検証(人間1人以上)を通すため逃走者席は人間扱い。chooseMove は席種に関係なくBotとして手を選ぶ
@@ -168,54 +169,57 @@ describe('possibleFugitiveStations: 手作りの境界ケース', () => {
   });
 });
 
-describe('不変条件: 本当の位置は常に候補集合に含まれる(ブラック・船・2×を有効にした対戦)', () => {
-  it('多数のBot対戦で、すべての手のあとに成り立つ(2×の途中も含む)', () => {
-    let black = 0, doubles = 0, ferries = 0, checks = 0;
-    for (let seed = 1; seed <= 60; seed++) {
-      const rng = mulberry32(seed * 131);
-      const n = 1 + (seed % 4);
-      const seats: SeatConfig[] = [humanSeat('fugitive'), ...Array.from({ length: n }, () => seat('chaser'))];
-      let g = createGame(BOARD, seats, rng);
-      let guard = 0;
-      while (!g.winner && guard++ < 200) {
-        const mv = chooseMove(g, BOARD, rng);
-        if (g.players[g.turn].role === 'fugitive') {
-          if (mv.mode === 'black') black++;
-          if (mv.double) doubles++;
-          if (mv.mode === 'black' && adjacency(BOARD)[g.players[0].pos].some((e) => e.mode === 'ferry' && e.to === mv.to)) ferries++;
+for (const map of MAPS) {
+  const board = map.board;
+  describe(`不変条件: 本当の位置は常に候補集合に含まれる(ブラック・船・2×を有効にした対戦) [${board.title}]`, () => {
+    it('多数のBot対戦で、すべての手のあとに成り立つ(2×の途中も含む)', () => {
+      let black = 0, doubles = 0, ferries = 0, checks = 0;
+      for (let seed = 1; seed <= 60; seed++) {
+        const rng = mulberry32(seed * 131);
+        const n = 1 + (seed % 4);
+        const seats: SeatConfig[] = [humanSeat('fugitive'), ...Array.from({ length: n }, () => seat('chaser'))];
+        let g = createGame(board, seats, rng);
+        let guard = 0;
+        while (!g.winner && guard++ < 200) {
+          const mv = chooseMove(g, board, rng);
+          if (g.players[g.turn].role === 'fugitive') {
+            if (mv.mode === 'black') black++;
+            if (mv.double) doubles++;
+            if (mv.mode === 'black' && adjacency(board)[g.players[0].pos].some((e) => e.mode === 'ferry' && e.to === mv.to)) ferries++;
+          }
+          g = applyMove(g, board, mv);
+          if (g.winner) break;
+          expect(possibleFugitiveStations(publicState(g), board)).toContain(g.players[0].pos);
+          checks++;
         }
-        g = applyMove(g, BOARD, mv);
-        if (g.winner) break;
-        expect(possibleFugitiveStations(publicState(g), BOARD)).toContain(g.players[0].pos);
-        checks++;
       }
-    }
-    expect(checks).toBeGreaterThan(500);
-    // 機能が実際に使われていること(使われないと、このテストは新機能を検証していない)
-    expect(black).toBeGreaterThan(0);
-    expect(doubles).toBeGreaterThan(0);
-    console.log(`[不変条件テスト] 検証${checks}回 / ブラック使用${black} / 2×使用${doubles} / 船利用${ferries}`);
+      expect(checks).toBeGreaterThan(500);
+      // 機能が実際に使われていること(使われないと、このテストは新機能を検証していない)
+      expect(black).toBeGreaterThan(0);
+      expect(doubles).toBeGreaterThan(0);
+      console.log(`[不変条件テスト] 検証${checks}回 / ブラック使用${black} / 2×使用${doubles} / 船利用${ferries}`);
+    });
   });
-});
 
-describe('追跡者Botは逃走者の秘密(位置・ブラック残数・2×残数)に依存しない', () => {
-  it('秘密を差し替えても、同じ手を選ぶ(複数の局面)', () => {
-    for (let seed = 1; seed <= 12; seed++) {
-      const rng0 = mulberry32(seed * 17);
-      let g = createGame(BOARD, [humanSeat('fugitive'), seat('chaser'), seat('chaser')], rng0);
-      for (let i = 0; i < 3 + (seed % 6) && !g.winner; i++) g = applyMove(g, BOARD, chooseMove(g, BOARD, rng0));
-      while (!g.winner && g.players[g.turn].role === 'fugitive') g = applyMove(g, BOARD, chooseMove(g, BOARD, rng0));
-      if (g.winner) continue;
-      const h = structuredClone(g);
-      const free = BOARD.stations.map((s) => s.id).filter((id) => !g.players.some((p) => p.pos === id));
-      h.players[0].pos = free[(seed * 7) % free.length];
-      h.players[0].tickets = { taxi: 9, bus: 9, metro: 9, black: 9 };
-      h.players[0].doubleCards = 5;
-      h.fugitiveTrail = [h.players[0].pos];
-      expect(chooseMove(g, BOARD, mulberry32(99))).toEqual(chooseMove(h, BOARD, mulberry32(99)));
-    }
+  describe(`追跡者Botは逃走者の秘密(位置・ブラック残数・2×残数)に依存しない [${board.title}]`, () => {
+    it('秘密を差し替えても、同じ手を選ぶ(複数の局面)', () => {
+      for (let seed = 1; seed <= 12; seed++) {
+        const rng0 = mulberry32(seed * 17);
+        let g = createGame(board, [humanSeat('fugitive'), seat('chaser'), seat('chaser')], rng0);
+        for (let i = 0; i < 3 + (seed % 6) && !g.winner; i++) g = applyMove(g, board, chooseMove(g, board, rng0));
+        while (!g.winner && g.players[g.turn].role === 'fugitive') g = applyMove(g, board, chooseMove(g, board, rng0));
+        if (g.winner) continue;
+        const h = structuredClone(g);
+        const free = board.stations.map((s) => s.id).filter((id) => !g.players.some((p) => p.pos === id));
+        h.players[0].pos = free[(seed * 7) % free.length];
+        h.players[0].tickets = { taxi: 9, bus: 9, metro: 9, black: 9 };
+        h.players[0].doubleCards = 5;
+        h.fugitiveTrail = [h.players[0].pos];
+        expect(chooseMove(g, board, mulberry32(99))).toEqual(chooseMove(h, board, mulberry32(99)));
+      }
+    });
   });
-});
+}
 
 // ---------------------------------------------------------------- 追跡者Botの質(往復・同点ランダム・手詰まり)
 

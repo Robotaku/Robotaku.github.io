@@ -201,7 +201,7 @@ src/style.css            見た目(スマホ縦画面優先)
 src/game/                ← ゲームのルールとBot。画面(DOM)には一切触れない純粋な関数
   types.ts               データの形(盤面・状態・手)。最初にここを読むと全体が分かる
   config.ts              ルールの数値(手数・公開手数・チケット枚数・ブラック/2×の枚数・席数)
-  board.ts               盤面データ(駅50個・タクシー/バス/地下鉄/船の路線・開始位置)
+  board.ts               オリジナル(練習用)マップの盤面データ(駅50個・タクシー/バス/地下鉄/船の路線・開始位置)
   rules.ts               合法手(ブラック・船含む)・2×・手の適用・勝敗判定・publicState(隠し情報を消す)
   bot.ts                 Botの入口(chooseMove)と、下のファイルの再エクスポート
   chaserBot.ts           追跡者Bot(ふつう・つよい。共同計画と攻撃確率)
@@ -212,6 +212,12 @@ src/game/                ← ゲームのルールとBot。画面(DOM)には一�
   spawn.ts               開始位置の選び方(追跡者が固まらないよう、散らばった組を選ぶ)
   rng.ts                 シード付き乱数
 
+src/maps/                ← マップ(盤面データ+背景の絵+ルール文の言い回し)。ゲームに出せるマップはここに登録する
+  index.ts               マップの一覧(MAPS)と、MapDef(Board に画面用の情報を足したもの)
+  original.ts            オリジナル(練習用)マップ
+  originalBackground.ts  オリジナルの背景の簡易地図(川・公園など)
+  metrics.ts             マップの「遊べるデフォルメ」の合格基準と、その測定(新しいマップは、これを満たしてからバランス調整に入る)
+
 src/ui/                  ← 画面。ゲームの状態を読んでHTMLを作る
   app.ts                 進行制御(次に何の画面を出すか、Botの手番、クリック処理)
   state.ts               画面の状態(どの画面か・設定中の席・進行中のゲーム)
@@ -219,7 +225,6 @@ src/ui/                  ← 画面。ゲームの状態を読んでHTMLを作�
   rulesText.ts           「ルール」ボタンの説明文
   scroll.ts              盤面のスクロール位置の決め方(逃走者の位置を漏らさないための純粋な関数)
   boardView.ts           盤面のSVGを作る(駒・路線・駅・ヒント)
-  boardBackground.ts     盤面の背景の簡易地図(川・公園など)
   screens/
     setupScreen.ts       トップ画面(席の設定)
     handoffScreen.ts     端末受け渡しの中継画面(盤面を出さない)
@@ -233,7 +238,8 @@ tests/                   Vitestの単体テスト
   special.test.ts        ブラック・船・2×カード・チケット受け渡し・手数による終局
   hidden.test.ts         隠し情報が描画に出ないこと
   secrecy.test.ts        秘密を書き換えてもBotの判断・他人の画面が変わらないこと、スクロール位置、コードの見張り
-  board.test.ts          盤面データの整合性(連結・重複なし など)
+  maps.test.ts           全マップ共通の検査(合格基準・駅や辺の整合性・開始位置・地名)。マップを足すと自動で対象になる
+  board.test.ts          オリジナル固有の検査(バス・地下鉄の長さ・乗換ハブなど、駅番号を直接使うもの)
   setup.test.ts          席の検証・乱数
   spawn.test.ts          開始位置の散らばり(距離の下限・以前より散らばること・毎回同じにならないこと)
 ```
@@ -242,7 +248,7 @@ tests/                   Vitestの単体テスト
 - **チケット枚数・ラウンド数・公開ラウンドを変える** → `src/game/config.ts`(画面のルール文 `ui/rulesText.ts` とこのREADMEの数字も直す)
 - **Botを強く/弱くする** → `src/game/chaserBot.ts` の `ChaserTuning`(ふつう/つよいの調整値)、`src/game/fugitiveBot.ts` の点数づけ
 - **盤面・路線を変える** → `src/game/board.ts`(`npm test` で、バスは2〜3マス・地下鉄は4マス以上・乗換・開始位置などの整合性を確認)
-- **見た目を変える** → `src/style.css`、盤面の絵は `src/ui/boardView.ts` と `boardBackground.ts`
+- **見た目を変える** → `src/style.css`、盤面の絵は `src/ui/boardView.ts` と、マップごとの背景(`src/maps/`)
 
 ## 技術
 

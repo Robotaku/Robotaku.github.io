@@ -2,7 +2,7 @@
  * 開始位置の選び方。追跡者どうしが固まったり、逃走者のすぐ近くから始まったりしないよう、
  * 散らばった組み合わせを選ぶ。純粋な関数(乱数は引数で受け取る)。
  */
-import { SPAWN_FUGITIVE_WEIGHT, SPAWN_TOLERANCE } from './config';
+import { rulesOf } from './config';
 import { type Rng, pick, shuffle } from './rng';
 import type { Board } from './types';
 
@@ -20,6 +20,7 @@ export interface Starts {
  * 一様にランダムに選ぶ。最良だけにしないのは、毎回同じ配置にならないようにするため。
  */
 export function pickStarts(board: Board, chaserCount: number, rng: Rng): Starts {
+  const rules = rulesOf(board);
   const fugitive = pick(board.fugitiveStarts, rng);
   const at = new Map(board.stations.map((s) => [s.id, s]));
   const dist = (a: number, b: number): number => Math.hypot(at.get(a)!.x - at.get(b)!.x, at.get(a)!.y - at.get(b)!.y);
@@ -35,7 +36,7 @@ export function pickStarts(board: Board, chaserCount: number, rng: Rng): Starts 
   // 追加するたびに「追跡者どうしの最短距離」「逃走者との最短距離」を更新していくので、各組の評価は一瞬で済む
   const walk = (from: number, pairMin: number, fugMin: number): void => {
     if (cur.length === chaserCount) {
-      scored.push({ set: cur.map((i) => cands[i]), score: Math.min(pairMin, SPAWN_FUGITIVE_WEIGHT * fugMin) });
+      scored.push({ set: cur.map((i) => cands[i]), score: Math.min(pairMin, rules.spawnFugitiveWeight * fugMin) });
       return;
     }
     for (let i = from; i < cands.length; i++) {
@@ -49,6 +50,6 @@ export function pickStarts(board: Board, chaserCount: number, rng: Rng): Starts 
   walk(0, Infinity, Infinity);
 
   const best = Math.max(...scored.map((s) => s.score));
-  const good = scored.filter((s) => s.score >= best * SPAWN_TOLERANCE);
+  const good = scored.filter((s) => s.score >= best * rules.spawnTolerance);
   return { fugitive, chasers: shuffle(pick(good, rng).set, rng) };
 }

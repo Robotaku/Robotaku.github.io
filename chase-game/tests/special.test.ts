@@ -11,6 +11,8 @@ const seats2: SeatConfig[] = [seat('fugitive'), seat('chaser')];
 
 /** 船・バス・地下鉄・タクシーをひと通り含む小さな盤面 */
 const MINI: Board = {
+  id: 'mini',
+  title: 'テスト用',
   stations: [1, 2, 3, 4, 5, 6].map((id) => ({ id, x: id * 100, y: 100 })),
   edges: [
     { a: 1, b: 2, mode: 'taxi' },

@@ -7,13 +7,12 @@
  * ・画面のHTMLは screens/*.ts が作る。ここでは「今どの画面を出すか」を決めて描画する。
  * ・隠し情報を守る要は proceed(): 人間の手番が替わるたびに必ず中継画面を挟む。
  */
-import { BOARD } from '../game/board';
 import { chooseMove } from '../game/bot';
 import { MAX_SEATS, MIN_SEATS } from '../game/config';
 import { applyMove, createGame, legalMoves, validateSeats } from '../game/rules';
-import { MODE_LABEL } from '../game/types';
-import type { Difficulty, GameState, Move, Role, SeatConfig, TicketKind } from '../game/types';
-import { dispName } from './format';
+import type { Board, Difficulty, GameState, Move, Role, SeatConfig, TicketKind } from '../game/types';
+import { getMap } from '../maps';
+import { dispName, modeLabel, stationLabel } from './format';
 import { handoffHtml } from './screens/handoffScreen';
 import { playHtml } from './screens/playScreen';
 import { resultHtml } from './screens/resultScreen';
@@ -37,7 +36,8 @@ export function startApp(el: HTMLElement): void {
 function startGame(): void {
   if (validateSeats(ui.seats).length) return;
   window.clearTimeout(timer);
-  ui.game = createGame(BOARD, ui.seats, Math.random);
+  ui.board = getMap(ui.mapId).board; // 遊ぶマップは、ゲーム開始時に決まる
+  ui.game = createGame(ui.board, ui.seats, Math.random);
   ui.holder = null;
   ui.selected = null;
   ui.doubleArmed = false;
@@ -74,21 +74,21 @@ function proceed(): void {
   render();
 }
 
-export function describeMove(g: GameState, who: number, mode: TicketKind, to: number, revealed: boolean): string {
+export function describeMove(board: Board, g: GameState, who: number, mode: TicketKind, to: number, revealed: boolean): string {
   const p = g.players[who];
   if (p.role === 'fugitive') {
-    const how = mode === 'black' ? 'ブラックチケット(手段は秘密)' : MODE_LABEL[mode];
-    return `逃走者 ${dispName(g, who)}: ${how}で移動${revealed ? `(位置公開! 駅${to})` : ''}`;
+    const how = mode === 'black' ? `${modeLabel(board, 'black')}チケット(手段は秘密)` : modeLabel(board, mode);
+    return `逃走者 ${dispName(g, who)}: ${how}で移動${revealed ? `(位置公開! ${stationLabel(board, to)})` : ''}`;
   }
-  return `追跡者${who} ${dispName(g, who)}: ${MODE_LABEL[mode]}で 駅${p.pos}→駅${to}`;
+  return `追跡者${who} ${dispName(g, who)}: ${modeLabel(board, mode)}で ${stationLabel(board, p.pos)}→${stationLabel(board, to)}`;
 }
 
 function commit(mv: Move): void {
   const g = ui.game!;
   const who = g.turn;
-  const ng = applyMove(g, BOARD, mv);
+  const ng = applyMove(g, ui.board, mv);
   const revealed = ng.log.length > g.log.length && ng.log[ng.log.length - 1].revealedPos !== null;
-  const text = describeMove(g, who, mv.mode, mv.to, revealed); // g は移動前なので players[who].pos が出発駅
+  const text = describeMove(ui.board, g, who, mv.mode, mv.to, revealed); // g は移動前なので players[who].pos が出発駅
   if (mv.double) ui.feed.push(`R${g.round} 逃走者 ${dispName(g, who)}: 2×カードを使用! 続けて2回動きます`);
   ui.feed.push(`R${g.round} ${text}`);
   for (const ps of ng.passed.slice(g.passed.length)) ui.feed.push(`R${ps.round} 追跡者${ps.player} ${dispName(ng, ps.player)}: 動けないのでパス`);
@@ -100,7 +100,7 @@ function commit(mv: Move): void {
 function botStep(): void {
   const g = ui.game!;
   if (g.winner || !g.players[g.turn].isBot) return proceed();
-  const mv = chooseMove(g, BOARD, Math.random);
+  const mv = chooseMove(g, ui.board, Math.random);
   commit(mv);
   if (ui.game!.winner) {
     render();
@@ -195,6 +195,7 @@ function onChange(e: Event): void {
   const field = t.dataset.field;
   if (!field) return;
   if (field === 'debug') ui.debug = (t as HTMLInputElement).checked;
+  else if (field === 'map') ui.mapId = t.value;
   else {
     const i = Number(t.dataset.i);
     const s = ui.seats[i];
@@ -225,7 +226,7 @@ function onStationTap(id: number): void {
   if (!g || ui.thinking || g.winner) return;
   const p = g.players[g.turn];
   if (p.isBot || ui.holder !== g.turn) return;
-  const moves = legalMoves(g, BOARD, g.turn);
+  const moves = legalMoves(g, ui.board, g.turn);
   ui.selected = moves.some((m) => m.to === id) ? id : null;
   render();
 }
@@ -267,7 +268,7 @@ function render(): void {
   }
   const w = root.querySelector('.board-wrap') as HTMLElement | null;
   if (w) {
-    const st = ui.centerOn !== null ? BOARD.stations.find((x) => x.id === ui.centerOn) : undefined;
+    const st = ui.centerOn !== null ? ui.board.stations.find((x) => x.id === ui.centerOn) : undefined;
     const target = nextScroll({
       centerOn: st ? { x: st.x, y: st.y } : null,
       leavingPrivate,

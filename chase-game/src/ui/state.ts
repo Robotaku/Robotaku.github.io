@@ -3,7 +3,9 @@
  * ・どの画面を出しているか、設定中の席、進行中のゲーム、などをここに集める。
  * ・各画面ファイル(screens/*.ts)はこの状態を読んでHTMLを作るだけ。変更は app.ts が行う。
  */
-import type { GameState, SeatConfig } from '../game/types';
+import type { Board, GameState, SeatConfig } from '../game/types';
+import { MAPS, getMap } from '../maps';
+import type { MapDef } from '../maps';
 
 export type Screen = 'setup' | 'handoff' | 'play' | 'result';
 
@@ -21,6 +23,9 @@ export interface Ui {
   thinking: boolean;
   centerOn: number | null;
   doubleArmed: boolean; // 逃走者が「2×カードを使う」を選んだ状態(次の1手目に宣言が付く)
+  mapId: string; // 設定画面で選んでいるマップ
+  board: Board; // いま遊んでいる(または次に遊ぶ)マップの盤面。ゲーム開始時に mapId から決める
+  showNames: boolean; // 地名を盤面に全部表示するか(地名のあるマップだけ意味がある)
 }
 
 /** Botが1手指すまでの待ち時間(ミリ秒)。何をしたか見えるように少し間を置く。 */
@@ -44,4 +49,12 @@ export const ui: Ui = {
   thinking: false,
   centerOn: null,
   doubleArmed: false,
+  mapId: MAPS[0].board.id,
+  board: MAPS[0].board,
+  showNames: false,
 };
+
+/** いま遊んでいるマップの定義(背景・ルール文の言い回し) */
+export function currentMap(): MapDef {
+  return getMap(ui.board.id);
+}

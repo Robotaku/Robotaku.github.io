@@ -1,12 +1,11 @@
 /**
  * 盤面のSVGを文字列として作る(描画だけを担当し、ゲームの状態は変更しない)。
- * 背景の地図は boardBackground.ts。
+ * 背景の絵はマップごとに違うので、呼ぶ側が background として渡す(src/maps/)。
  *
  * 隠し情報: pub には publicState() を通した状態を渡す。逃走者の駒は
  * secretFugitivePos が渡されたとき(=逃走者本人の手番)にだけ描く。
  */
 import type { Board, EdgeMode, GameState, Mode } from '../game/types';
-import { backgroundSvg } from './boardBackground';
 
 export const CHASER_COLORS = ['#1e88e5', '#8e24aa', '#00897b', '#f4511e', '#6d4c41', '#3949ab', '#7cb342'];
 const MODE_COLOR: Record<EdgeMode, string> = { taxi: '#d9961a', bus: '#2e9e4f', metro: '#d32f2f', ferry: '#263238' };
@@ -15,6 +14,8 @@ const MODE_WIDTH: Record<Mode, number> = { taxi: 2.5, bus: 3.5, metro: 4.5 };
 
 export interface BoardViewOptions {
   board: Board;
+  /** 背景に描くSVGの断片(マップごとに違う。路線や駅より下に描く) */
+  background: string;
   /** 必ず publicState() を通した状態を渡すこと(逃走者の位置を含まない) */
   pub: GameState;
   /** 逃走者本人の手番でだけ渡す、逃走者の現在地 */
@@ -41,7 +42,7 @@ export function renderBoardSvg(o: BoardViewOptions): string {
   }
   const parts: string[] = [];
   parts.push(`<svg class="board-svg" viewBox="0 0 1000 700" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="駅と路線の盤面">`);
-  parts.push(backgroundSvg());
+  parts.push(o.background);
 
   // 路線(タクシー→バス→地下鉄の順で重ねる)
   for (const mode of ['taxi', 'bus', 'metro'] as Mode[]) {

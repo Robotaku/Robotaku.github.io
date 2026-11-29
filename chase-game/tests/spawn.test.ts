@@ -4,6 +4,7 @@ import { BOARD } from '../src/game/board';
 import { adjacency, createGame } from '../src/game/rules';
 import { mulberry32, shuffle } from '../src/game/rng';
 import { pickStarts } from '../src/game/spawn';
+import { MAPS } from '../src/maps';
 import type { SeatConfig } from '../src/game/types';
 
 const at = new Map(BOARD.stations.map((s) => [s.id, s]));
@@ -15,40 +16,44 @@ const minPair = (xs: number[]): number => {
 };
 const SEEDS = 300;
 
-describe('開始位置の妥当性', () => {
-  it('追跡者1〜7人のどの人数・乱数でも、重複せず、候補の中から選ばれ、逃走者の開始駅の隣にならない', () => {
-    const adj = adjacency(BOARD);
-    for (let n = 1; n <= 7; n++) {
-      for (let s = 1; s <= SEEDS; s++) {
-        const st = pickStarts(BOARD, n, mulberry32(s * 977 + n));
-        expect(BOARD.fugitiveStarts).toContain(st.fugitive);
-        expect(st.chasers).toHaveLength(n);
-        expect(new Set(st.chasers).size).toBe(n);
-        for (const c of st.chasers) expect(BOARD.chaserStarts).toContain(c);
-        const neighbors = new Set(adj[st.fugitive].filter((e) => e.mode !== 'ferry').map((e) => e.to));
-        for (const c of st.chasers) expect(neighbors.has(c)).toBe(false);
+for (const map of MAPS) {
+  const board = map.board;
+  describe(`開始位置の妥当性 [${board.title}]`, () => {
+    it('追跡者1〜7人のどの人数・乱数でも、重複せず、候補の中から選ばれ、逃走者の開始駅の隣にならない', () => {
+      const adj = adjacency(board);
+      for (let n = 1; n <= 7; n++) {
+        for (let s = 1; s <= SEEDS; s++) {
+          const st = pickStarts(board, n, mulberry32(s * 977 + n));
+          expect(board.fugitiveStarts).toContain(st.fugitive);
+          expect(st.chasers).toHaveLength(n);
+          expect(new Set(st.chasers).size).toBe(n);
+          for (const c of st.chasers) expect(board.chaserStarts).toContain(c);
+          const neighbors = new Set(adj[st.fugitive].filter((e) => e.mode !== 'ferry').map((e) => e.to));
+          for (const c of st.chasers) expect(neighbors.has(c)).toBe(false);
+        }
       }
-    }
-  });
+    });
 
-  it('createGame は pickStarts の結果をそのまま使う(位置・追跡者の開始位置の記録が一致)', () => {
-    const seats: SeatConfig[] = [
-      { name: '', isBot: false, role: 'fugitive', difficulty: 'normal' },
-      ...Array.from({ length: 3 }, () => ({ name: '', isBot: true, role: 'chaser' as const, difficulty: 'normal' as const })),
-    ];
-    const g = createGame(BOARD, seats, mulberry32(42));
-    const st = pickStarts(BOARD, 3, mulberry32(42));
-    expect(g.players[0].pos).toBe(st.fugitive);
-    expect(g.players.slice(1).map((p) => p.pos)).toEqual(st.chasers);
-    expect(g.chaserStart).toEqual(st.chasers);
-  });
+    it('createGame は pickStarts の結果をそのまま使う(位置・追跡者の開始位置の記録が一致)', () => {
+      const seats: SeatConfig[] = [
+        { name: '', isBot: false, role: 'fugitive', difficulty: 'normal' },
+        ...Array.from({ length: 3 }, () => ({ name: '', isBot: true, role: 'chaser' as const, difficulty: 'normal' as const })),
+      ];
+      const g = createGame(board, seats, mulberry32(42));
+      const st = pickStarts(board, 3, mulberry32(42));
+      expect(g.players[0].pos).toBe(st.fugitive);
+      expect(g.players.slice(1).map((p) => p.pos)).toEqual(st.chasers);
+      expect(g.chaserStart).toEqual(st.chasers);
+    });
 
-  it('同じ乱数なら同じ開始位置になる', () => {
-    expect(pickStarts(BOARD, 4, mulberry32(9))).toEqual(pickStarts(BOARD, 4, mulberry32(9)));
+    it('同じ乱数なら同じ開始位置になる', () => {
+      expect(pickStarts(board, 4, mulberry32(9))).toEqual(pickStarts(board, 4, mulberry32(9)));
+    });
   });
-});
+}
 
-describe('開始位置の散らばり', () => {
+// 距離(px)の下限は、オリジナルの盤面で実測した値(他のマップは、そのマップで測って別に決める)
+describe('開始位置の散らばり [オリジナル]', () => {
   // 下限は、3000回の試行で測った最小値(2人501px・3人382px・4人286px・5人228px)に余裕を見たもの
   const MIN_PAIR: Record<number, number> = { 2: 450, 3: 350, 4: 250, 5: 200, 6: 180, 7: 180 };
 
