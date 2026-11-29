@@ -134,10 +134,11 @@ describe('legalMoves / applyMove', () => {
     expect(g.passed).toEqual([{ round: 1, player: 1 }]);
   });
   it('逃走者が動けなければ追跡者の勝ち', () => {
-    // 逃走者は駅1(タクシー路線のみ)。チケットは0。追跡者が使ったバス券が渡っても、駅1ではバスが使えず動けない
-    const g0 = withPos(game(), 1, [11]);
+    // 逃走者は駅1(タクシー路線だけの駅)。チケットは0。追跡者が使ったバス券が渡っても、駅1ではバスが使えず動けない
+    const bus = BOARD.edges.find((e) => e.mode === 'bus')!;
+    const g0 = withPos(game(), 1, [bus.a]);
     g0.players[0].tickets = { taxi: 0, bus: 0, metro: 0, black: 0 };
-    const g = applyMove({ ...g0, turn: 1 }, BOARD, { to: 12, mode: 'bus' });
+    const g = applyMove({ ...g0, turn: 1 }, BOARD, { to: bus.b, mode: 'bus' });
     expect(g.players[0].tickets.bus).toBe(1); // 受け渡しの確認
     expect(g.winner).toBe('chaser');
     expect(g.winReason).toContain('動ける場所');
@@ -160,5 +161,17 @@ describe('publicState(隠し情報)', () => {
     const p = publicState(g);
     expect(p.log[0].revealedPos).toBeNull();
     expect(Object.keys(p.log[0]).sort()).toEqual(['double', 'mode', 'revealedPos', 'round', 'turn']);
+  });
+});
+
+describe('開始直後の状態', () => {
+  it('どんな席数・乱数でも、createGame は終局済みの状態を返さない', () => {
+    for (let n = 1; n <= 7; n++) {
+      for (let s = 1; s <= 400; s++) {
+        const seats: SeatConfig[] = [seat('fugitive'), ...Array.from({ length: n }, () => seat('chaser', true))];
+        const g = createGame(BOARD, seats, mulberry32(s * 2654435761 + n));
+        expect(g.winner, `n=${n}, s=${s}`).toBeNull();
+      }
+    }
   });
 });

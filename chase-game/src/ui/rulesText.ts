@@ -19,8 +19,8 @@ export const RULES_HTML = `
 <h3>移動手段とチケット</h3>
 <ul>
   <li><span class="chip taxi">タクシー</span> 黄色い線。ほぼ全駅で使えます。</li>
-  <li><span class="chip bus">バス</span> 緑の線。駅の下に緑の■がある駅で使えます。</li>
-  <li><span class="chip metro">地下鉄</span> 赤い線。駅の下に赤の■がある駅で使え、遠くへ一気に移動できます。</li>
+  <li><span class="chip bus">バス</span> 緑の線。駅の下に緑の■がある駅で使えます。<b>2〜3マス先</b>へ一気に飛べて、タクシーでは直接行けない駅にも行けます。</li>
+  <li><span class="chip metro">地下鉄</span> 赤い線。駅の下に赤の■がある駅で使え、<b>4マス以上</b>の長距離を移動します。<b>駅23と38は乗換ハブ</b>で、行き先が4駅・3駅あります。バスの停車駅でもあります。</li>
   <li>手段ごとにチケットの枚数が決まっていて、使うと1枚減ります。0枚の手段は使えません。</li>
   <li>追跡者(1人あたり): タクシー${CHASER_TICKETS.taxi}・バス${CHASER_TICKETS.bus}・地下鉄${CHASER_TICKETS.metro}</li>
   <li>逃走者: タクシー${FUGITIVE_TICKETS.taxi}・バス${FUGITIVE_TICKETS.bus}・地下鉄${FUGITIVE_TICKETS.metro} から始まります。</li>

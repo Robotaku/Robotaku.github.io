@@ -1,4 +1,15 @@
 # Robotaku.github.io
+
+## 🎮 ブラウザで遊べるゲーム
+
+インストール不要で、リンクを開くだけで遊べます(スマホ・PC対応)。
+
+| ゲーム | 遊ぶ | 説明 |
+|---|---|---|
+| 🕵️ 追跡ゲーム(スコットランドヤード風) | **[▶ 遊ぶ](https://robotaku.github.io/chase-game/play/)** | 1台の端末を交代で使う、逃走者 VS 追跡者のボードゲーム。人間2人以上+好きな数のBotで遊べます。遊び方・ルールは [chase-game/README.md](chase-game/README.md) |
+
+---
+
 # TOEIC 600 Trainer 🚀
 
 学習データを Google Drive に安全に保存し、複数の端末で進捗を共有しながら学べる、TOEIC 600点突破のための英語学習Webアプリケーションです。

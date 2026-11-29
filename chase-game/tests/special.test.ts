@@ -89,9 +89,10 @@ describe('ブラックチケットと船', () => {
 
 describe('チケットの受け渡し', () => {
   it('追跡者が使った手段のチケットが逃走者に1枚渡る', () => {
-    const g = withPos(game(), 1, [11]);
+    const bus = BOARD.edges.find((e) => e.mode === 'bus')!;
+    const g = withPos(game(), 1, [bus.a]);
     const before = g.players[0].tickets.bus;
-    const g2 = applyMove({ ...g, turn: 1 }, BOARD, { to: 12, mode: 'bus' });
+    const g2 = applyMove({ ...g, turn: 1 }, BOARD, { to: bus.b, mode: 'bus' });
     expect(g2.players[0].tickets.bus).toBe(before + 1);
     expect(g2.players[1].tickets.bus).toBe(g.players[1].tickets.bus - 1);
   });

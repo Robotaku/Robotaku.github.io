@@ -31,7 +31,7 @@ export interface Edge { a: number; b: number; mode: EdgeMode }
 export interface Board { stations: Station[]; edges: Edge[]; fugitiveStarts: number[]; chaserStarts: number[] }
 
 export type Role = 'fugitive' | 'chaser';
-export type Difficulty = 'easy' | 'normal';
+export type Difficulty = 'easy' | 'normal' | 'hard';
 export type Tickets = Record<TicketKind, number>;
 
 export interface SeatConfig { name: string; isBot: boolean; role: Role; difficulty: Difficulty }
