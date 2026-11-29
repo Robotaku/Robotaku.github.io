@@ -73,6 +73,9 @@ export function playViewHtml(v: PlayView): string {
   let action: string;
   if (v.thinking) {
     action = `<div class="action wait">${v.turnName} が考えています…</div>`;
+  } else if (!v.myTurn) {
+    // オンライン対戦で、他の人の番を待っているとき(1台の端末では中継画面を挟むので、ここには来ない)
+    action = `<div class="action wait">${pub.winner ? '勝敗が決まりました。結果を表示します…' : `${v.turnName} さんの番です。待っています…`}</div>`;
   } else if (v.selected !== null) {
     const opts = moves.filter((m) => m.to === v.selected);
     const armed = v.doubleArmed ? '【2×カード】' : '';
