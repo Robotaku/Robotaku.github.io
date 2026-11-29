@@ -176,6 +176,7 @@ const edges: Edge[] = [
 ];
 
 const fugitiveStarts: number[] = [3, 9, 26, 39, 47];
-const chaserStarts: number[] = [1, 5, 7, 19, 22, 28, 33, 37, 43, 49];
+// 追跡者の開始候補。バス・地下鉄・船の駅と、逃走者の開始駅(とその隣)を除いた15駅。ここから、開始位置が散らばるように選ぶ
+const chaserStarts: number[] = [1, 2, 5, 7, 18, 19, 22, 28, 32, 33, 37, 41, 43, 49, 50];
 
 export const BOARD: Board = { stations, edges, fugitiveStarts, chaserStarts };

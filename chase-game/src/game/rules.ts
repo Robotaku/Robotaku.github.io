@@ -14,7 +14,8 @@ import {
   CHASER_TICKETS, FUGITIVE_TICKETS, MAX_ROUNDS, MAX_SEATS, MIN_SEATS, REVEAL_ROUNDS,
   TRANSFER_TICKETS, blackTicketsFor, doubleCardsFor,
 } from './config';
-import { type Rng, shuffle, pick } from './rng';
+import type { Rng } from './rng';
+import { pickStarts } from './spawn';
 
 export interface Neighbor { to: number; mode: EdgeMode }
 
@@ -53,7 +54,6 @@ export function createGame(board: Board, seats: readonly SeatConfig[], rng: Rng)
   if (errors.length) throw new Error(errors.join(' '));
   const fSeat = seats.find((s) => s.role === 'fugitive')!;
   const cSeats = seats.filter((s) => s.role === 'chaser');
-  const starts = shuffle(board.chaserStarts, rng).slice(0, cSeats.length);
   const mk = (s: SeatConfig, pos: number, tickets: Tickets, doubleCards: number, fallback: string): Player => ({
     name: s.name.trim() || fallback,
     isBot: s.isBot,
@@ -64,7 +64,7 @@ export function createGame(board: Board, seats: readonly SeatConfig[], rng: Rng)
     doubleCards,
   });
   const n = cSeats.length;
-  const fPos = pick(board.fugitiveStarts, rng);
+  const { fugitive: fPos, chasers: starts } = pickStarts(board, n, rng);
   const players = [
     mk(fSeat, fPos, { ...FUGITIVE_TICKETS, black: blackTicketsFor(n) }, doubleCardsFor(n), '逃走者'),
     ...cSeats.map((s, i) => mk(s, starts[i], CHASER_TICKETS, 0, `追跡者${i + 1}`)),

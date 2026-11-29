@@ -35,5 +35,13 @@ export function doubleCardsFor(chaserCount: number): number {
   return chaserCount <= 2 ? 1 : 2;
 }
 
+/**
+ * 開始位置の散らばり(spawn.ts)。
+ * ・TOLERANCE: 最も散らばった組の何割以上までを選択肢に入れるか(1に近いほど毎回ほぼ同じ配置になる)
+ * ・FUGITIVE_WEIGHT: 追跡者と逃走者の開始駅の距離をどれだけ重視するか(0なら追跡者どうしの散らばりだけを見る)
+ */
+export const SPAWN_TOLERANCE = 0.85;
+export const SPAWN_FUGITIVE_WEIGHT = 1;
+
 export const MIN_SEATS = 2;
 export const MAX_SEATS = 8; // 逃走者1 + 追跡者7
