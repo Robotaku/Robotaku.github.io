@@ -904,6 +904,222 @@ input[type="checkbox"] {
   }
 }
 
+/* ---------- オンライン対戦(ロビー・接続の表示・ホストの操作) ---------- */
+
+/* 接続が切れているあいだ、画面の上に貼り付ける */
+.net-banner {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding: 10px 16px;
+  background: var(--danger);
+  color: #fff;
+  font-weight: 700;
+  text-align: center;
+}
+
+.online-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 10px 16px 0;
+  color: var(--ink-soft);
+}
+
+.online-bar b {
+  color: var(--ink);
+}
+
+.bar-msg,
+.lobby .message {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.lobby h1 small {
+  font-size: 18px;
+  color: var(--ink-soft);
+}
+
+.you-are {
+  padding: 12px 14px;
+  border-left: 5px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+}
+
+.oseats {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.oseat {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fafbfc;
+}
+
+.oseat.mine {
+  border: 2px solid var(--accent);
+  background: var(--accent-soft);
+}
+
+.oseat-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.oseat-head .seat-no {
+  color: var(--ink-soft);
+}
+
+.oseat-head .role {
+  font-weight: 700;
+}
+
+.oseat-head .role.fugitive {
+  color: var(--reveal);
+}
+
+.oseat-name {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.muted {
+  color: var(--ink-soft);
+  font-weight: 400;
+  font-size: 16px;
+}
+
+.tag {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.tag.open {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.tag.on {
+  border-color: var(--bus);
+  color: var(--bus);
+}
+
+.tag.off {
+  color: var(--ink-soft);
+}
+
+.tag.me {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.join-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.join-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 700;
+}
+
+.join-form .seat-name {
+  width: 100%;
+}
+
+.oseat-admin {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+
+.oseat-admin select {
+  flex: 1 1 120px;
+  min-width: 0;
+}
+
+.map-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 700;
+}
+
+.map-pick select {
+  width: 100%;
+}
+
+.card.host {
+  border: 2px solid var(--reveal);
+}
+
+.host-seats {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px;
+}
+
+.host-seats li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.screen.host-panel {
+  padding-top: 0;
+}
+
+.lobby code,
+.reissued code {
+  display: block;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #eceff1;
+  font-size: 15px;
+  word-break: break-all;
+  user-select: all;
+}
+
+.reissued {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff8e1;
+}
+
 /* ---------- 幅に応じた調整 ---------- */
 
 /* 中くらいの幅: 席は1行に並べ、ログは12列 */
