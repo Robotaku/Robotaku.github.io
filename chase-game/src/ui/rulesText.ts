@@ -59,10 +59,15 @@ export function rulesHtml(board: Board, map: MapDef): string {
 </ul>`;
 }
 
+/** ルールのモーダル(show が true のときだけ表示) */
+export function rulesModalHtml(show: boolean, board: Board, map: MapDef): string {
+  if (!show) return '';
+  return `<div class="modal"><div class="modal-body"><h2>ルール</h2>${rulesHtml(board, map)}<button class="btn primary" data-act="rules">閉じる</button></div></div>`;
+}
+
 /** ルールのモーダル(ui.showRules が true のときだけ表示) */
 export function rulesModal(): string {
-  if (!ui.showRules) return '';
-  return `<div class="modal"><div class="modal-body"><h2>ルール</h2>${rulesHtml(ui.board, currentMap())}<button class="btn primary" data-act="rules">閉じる</button></div></div>`;
+  return rulesModalHtml(ui.showRules, ui.board, currentMap());
 }
 
 /** 追跡者の人数ごとの枚数。同じ枚数が続く人数はまとめる(例: 「1〜2人: 1枚 / 3人: 3枚 / 4人以上: 4枚」) */

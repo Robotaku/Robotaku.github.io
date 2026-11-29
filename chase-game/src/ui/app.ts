@@ -10,15 +10,19 @@
 import { chooseMove } from '../game/bot';
 import { MAX_SEATS, MIN_SEATS } from '../game/config';
 import { applyMove, createGame, legalMoves, validateSeats } from '../game/rules';
-import type { Board, Difficulty, GameState, Move, Role, SeatConfig, TicketKind } from '../game/types';
+import { describeMove } from '../game/describe';
+import type { Difficulty, Move, Role, SeatConfig, TicketKind } from '../game/types';
 import { getMap } from '../maps';
-import { dispName, hasNames, modeLabel, stationLabel } from './format';
+import { dispName, hasNames } from './format';
 import { handoffHtml } from './screens/handoffScreen';
 import { playHtml } from './screens/playScreen';
 import { resultHtml } from './screens/resultScreen';
 import { setupHtml } from './screens/setupScreen';
 import { nextScroll } from './scroll';
 import { BOT_DELAY, ui } from './state';
+
+// 1手の説明文は game/describe.ts に移した(テストなどから従来どおり app から読めるように再公開する)
+export { describeMove };
 
 let root: HTMLElement;
 let timer: number | undefined;
@@ -73,15 +77,6 @@ function proceed(): void {
     ui.centerOn = p.pos;
   }
   render();
-}
-
-export function describeMove(board: Board, g: GameState, who: number, mode: TicketKind, to: number, revealed: boolean): string {
-  const p = g.players[who];
-  if (p.role === 'fugitive') {
-    const how = mode === 'black' ? `${modeLabel(board, 'black')}チケット(手段は秘密)` : modeLabel(board, mode);
-    return `逃走者 ${dispName(g, who)}: ${how}で移動${revealed ? `(位置公開! ${stationLabel(board, to)})` : ''}`;
-  }
-  return `追跡者${who} ${dispName(g, who)}: ${modeLabel(board, mode)}で ${stationLabel(board, p.pos)}→${stationLabel(board, to)}`;
 }
 
 function commit(mv: Move): void {
