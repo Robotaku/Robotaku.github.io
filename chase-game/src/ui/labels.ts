@@ -16,7 +16,7 @@ export interface Label {
   box: { x0: number; y0: number; x1: number; y1: number };
 }
 
-export const LABEL_FONT = 12;
+export const LABEL_FONT = 15;
 const NODE_R = 17; // 駅の丸(半径15)に余裕を足した半径
 
 interface Box { x0: number; y0: number; x1: number; y1: number }
