@@ -1,8 +1,10 @@
 /**
  * Botの手番を進める係。時計とタイマーは外から渡す(テストでは偽物を渡す)。
  *
- * ・Botの手は先に決めてから、決めるのにかかった時間を差し引いて待つ。どの手番も約 BOT_DELAY で指すので、
- *   考えた時間(=逃走者Botが秘密の位置からどれだけ考えたか)が、手が届くまでの時間から漏れない。
+ * ・Botの手は、いまの処理を返し終えてから(0msのタイマーで)決め、決めるのにかかった時間を差し引いて待つ。
+ *   どの手番も約 BOT_DELAY で指すので、考えた時間(=逃走者Botが秘密の位置からどれだけ考えたか)が、
+ *   手が届くまでの時間からも、直前に手を送った人への応答の速さからも漏れない。
+ *   (考えている間はイベントループが止まるので、その間に届いた別の要求は待たされる。これを消すにはワーカーが要る)
  * ・勝敗が決まったら RESULT_DELAY 待って、結果画面の段階(phase: 'ended')に進める(最後の手を盤面で見せる間)。
  * ・予約は (ゲームの番号, seq) で見分ける。ゲームが作り直されたり手が進んだりした古い予約は、捨てる。
  *
@@ -40,10 +42,16 @@ export class BotDriver {
     if (this.pending?.key === key) return; // すでに予約してある
     this.cancel();
     if (bot) {
+      // 考えるのは、いまの処理(人間の手の受け付けなど)を返し終えてから。
+      // その場で考えると、手を送った人への応答が考えた時間だけ遅れ、そこから秘密が漏れるため
       const t0 = this.clock.now();
-      const mv = chooseMove(bot.state, bot.board, this.rng);
-      const wait = Math.max(0, BOT_DELAY - (this.clock.now() - t0));
-      this.schedule(key, wait, () => this.host.applyBotMove(bot.gen, bot.seq, mv));
+      this.schedule(key, 0, () => {
+        const cur = this.host.botTurn();
+        if (!cur || cur.gen !== bot.gen || cur.seq !== bot.seq) return;
+        const mv = chooseMove(cur.state, cur.board, this.rng);
+        const wait = Math.max(0, BOT_DELAY - (this.clock.now() - t0));
+        this.schedule(key, wait, () => this.host.applyBotMove(bot.gen, bot.seq, mv));
+      });
     } else if (resultGen !== null) {
       this.schedule(key, RESULT_DELAY, () => this.host.showResult(resultGen));
     }

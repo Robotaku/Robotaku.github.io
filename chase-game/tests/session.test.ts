@@ -39,7 +39,7 @@ describe('Botだけの対戦を最後まで(偽のタイマー)', () => {
       // 逃走者は席2。人間の席に参加してから、全員をBotに替えて最後まで進める
       const seats = [human('A'), human('B'), human('F', 'fugitive'), bot('Z')];
       const sent: Record<string, string[]> = { A: [], B: [], F: [], none: [] };
-      const expected: string[] = [];
+      const expected: Record<string, string[]> = { A: [], B: [], none: [] };
       let driver: BotDriver | null = null;
       const tokens: Record<string, string> = {};
       const host: GameHost = new GameHost(
@@ -50,10 +50,11 @@ describe('Botだけの対戦を最後まで(偽のタイマー)', () => {
             for (const k of ['A', 'B', 'F']) if (tokens[k]) sent[k].push(JSON.stringify(host.viewFor(tokens[k])));
             sent.none.push(JSON.stringify(host.viewFor(undefined)));
             const g = stateOf(host);
-            if (tokens.A) {
-              // 対戦中(勝敗前)は公開状態だけから作り直したものと比べる。ロビー・終局後はそのまま
-              if (g && !g.winner) expected.push(JSON.stringify(chaserView(publicState(g), host.publicMeta(), host.viewerOf(tokens.A))));
-              else expected.push(sent.A[sent.A.length - 1]);
+            // 追跡者の席(A・B)と未参加の人: 対戦中(勝敗前)は公開状態だけから作り直したものと比べる。ロビー・終局後はそのまま
+            for (const k of ['A', 'B', 'none']) {
+              if (k !== 'none' && !tokens[k]) continue;
+              if (g && !g.winner) expected[k].push(JSON.stringify(chaserView(publicState(g), host.publicMeta(), host.viewerOf(tokens[k]))));
+              else expected[k].push(sent[k][sent[k].length - 1]);
             }
             driver?.poke();
           },
@@ -87,7 +88,9 @@ describe('Botだけの対戦を最後まで(偽のタイマー)', () => {
       expect(vi.getTimerCount()).toBe(0);
 
       // 追跡者の席へ送ったデータ = 公開状態だけから作ったデータ
-      expect(sent.A).toEqual(expected);
+      expect(sent.A).toEqual(expected.A);
+      expect(sent.B).toEqual(expected.B);
+      expect(sent.none).toEqual(expected.none);
       const parsedA = sent.A.map((s) => JSON.parse(s) as ServerView);
       const parsedF = sent.F.map((s) => JSON.parse(s) as ServerView);
       for (const v of [...parsedA, ...sent.B.map((s) => JSON.parse(s) as ServerView), ...sent.none.map((s) => JSON.parse(s) as ServerView)]) {
@@ -120,9 +123,45 @@ describe('Botだけの対戦を最後まで(偽のタイマー)', () => {
     host.start(host.adminToken);
     driver.poke();
     expect(timers).toHaveLength(1);
-    expect(timers[0].ms).toBe(BOT_DELAY - 300);
+    expect(timers[0].ms).toBe(0); // まず、いまの処理を返し終えるのを待つ
     driver.poke(); // 同じ局面で呼び直しても、予約は増えない
     expect(timers).toHaveLength(1);
+    timers[0].fn(); // ここで考える(300msかかった)
+    expect(timers).toHaveLength(2);
+    expect(timers[1].ms).toBe(BOT_DELAY - 300);
+    driver.poke();
+    expect(timers).toHaveLength(2);
+  });
+
+  it('人間が手を送ったとき、次のBotはその場では考えない(応答の速さから秘密が漏れない)', () => {
+    const timers: { fn: () => void; ms: number }[] = [];
+    let botRngCalls = 0;
+    const botRng = mulberry32(8);
+    let driver: BotDriver | null = null;
+    const host = new GameHost(
+      { rng: mulberry32(2), newToken: counterTokens(), onChange: () => driver?.poke() },
+      { seats: [bot('F', 'fugitive'), human('A')] },
+    );
+    driver = new BotDriver(host, { now: () => 0, setTimeout: (fn: () => void, ms: number) => timers.push({ fn, ms }), clearTimeout: () => {} }, () => {
+      botRngCalls++;
+      return botRng();
+    });
+    const a = host.claim(1, 'A');
+    if (!a.ok) throw new Error();
+    host.start(host.adminToken);
+    const run = () => {
+      while (timers.length) timers.shift()!.fn();
+    };
+    for (let i = 0; i < 5 && !stateOf(host)!.winner; i++) {
+      run(); // 逃走者Botが指す
+      const v = host.viewFor(a.token);
+      if (!v.game!.myTurn) break;
+      const before = botRngCalls;
+      expect(host.submitMove(a.token, { ...v.game!.moves[0], seq: v.seq })).toBe('ok');
+      expect(botRngCalls).toBe(before); // 応答を返すまでに、Botは考えていない
+      if (!stateOf(host)!.winner) expect(timers.map((t) => t.ms)).toEqual([0]);
+    }
+    expect(botRngCalls).toBeGreaterThan(0);
   });
 
   it('ゲームを作り直したら、古いBotの予約は捨てる', () => {
