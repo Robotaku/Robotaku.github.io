@@ -44,6 +44,8 @@ export interface RuleSet {
   maxRounds: number;
   /** 位置が公開される手数(2×カードの手も1手と数える) */
   revealRounds: number[];
+  /** 追跡者の人数によって公開の手数を変えたいとき(なければ revealRounds)。人数が多いほど、逃走者に不利になるため */
+  revealRoundsFor?: (chaserCount: number) => number[];
   chaserTickets: Tickets;
   /** 逃走者の最初のチケット(ブラックは blackTickets で決まる) */
   fugitiveTickets: Tickets;

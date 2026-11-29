@@ -72,7 +72,7 @@ export function createGame(board: Board, seats: readonly SeatConfig[], rng: Rng)
   const state: GameState = {
     round: 1,
     maxRounds: rules.maxRounds,
-    revealRounds: [...rules.revealRounds],
+    revealRounds: [...(rules.revealRoundsFor?.(n) ?? rules.revealRounds)],
     startTickets: { ...startTickets },
     startDoubleCards,
     transferTickets: rules.transferTickets,
