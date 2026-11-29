@@ -18,6 +18,7 @@ import { handoffHtml } from './screens/handoffScreen';
 import { playHtml } from './screens/playScreen';
 import { resultHtml } from './screens/resultScreen';
 import { setupHtml } from './screens/setupScreen';
+import { nextScroll } from './scroll';
 import { BOT_DELAY, ui } from './state';
 
 let root: HTMLElement;
@@ -73,7 +74,7 @@ function proceed(): void {
   render();
 }
 
-function describeMove(g: GameState, who: number, mode: TicketKind, to: number, revealed: boolean): string {
+export function describeMove(g: GameState, who: number, mode: TicketKind, to: number, revealed: boolean): string {
   const p = g.players[who];
   if (p.role === 'fugitive') {
     const how = mode === 'black' ? 'ブラックチケット(手段は秘密)' : MODE_LABEL[mode];
@@ -231,9 +232,25 @@ function onStationTap(id: number): void {
 
 // ---------------------------------------------------------------- 描画
 
+/** 逃走者本人(人間)が、自分の位置を見ている画面か */
+function isPrivateView(): boolean {
+  const g = ui.game;
+  if (ui.screen !== 'play' || !g || ui.thinking) return false;
+  const cur = g.players[g.turn];
+  return cur.role === 'fugitive' && !cur.isBot && ui.holder === g.turn;
+}
+
+/** 直前に描画した画面が、逃走者本人の画面だったか */
+let wasPrivateView = false;
+
 function render(): void {
   const wrap = root.querySelector('.board-wrap') as HTMLElement | null;
   const keep = wrap ? { l: wrap.scrollLeft, t: wrap.scrollTop } : null;
+  // 逃走者本人の画面は、自分の駅を中心にスクロールしてある。そこから他の人にも見える画面へ切り替えるとき、
+  // そのスクロール位置を引き継ぐと「どの列にいたか」が分かってしまうので、盤面の中央に戻す。
+  const nowPrivate = isPrivateView();
+  const leavingPrivate = wasPrivateView && !nowPrivate;
+  wasPrivateView = nowPrivate;
   switch (ui.screen) {
     case 'setup':
       root.innerHTML = setupHtml();
@@ -250,16 +267,20 @@ function render(): void {
   }
   const w = root.querySelector('.board-wrap') as HTMLElement | null;
   if (w) {
-    if (ui.centerOn !== null) {
-      const st = BOARD.stations.find((s) => s.id === ui.centerOn);
-      if (st) {
-        w.scrollLeft = (st.x / 1000) * w.scrollWidth - w.clientWidth / 2;
-        w.scrollTop = (st.y / 700) * w.scrollHeight - w.clientHeight / 2;
-      }
-      ui.centerOn = null;
-    } else if (keep) {
-      w.scrollLeft = keep.l;
-      w.scrollTop = keep.t;
+    const st = ui.centerOn !== null ? BOARD.stations.find((x) => x.id === ui.centerOn) : undefined;
+    const target = nextScroll({
+      centerOn: st ? { x: st.x, y: st.y } : null,
+      leavingPrivate,
+      keep: keep ? { left: keep.l, top: keep.t } : null,
+      scrollWidth: w.scrollWidth,
+      scrollHeight: w.scrollHeight,
+      clientWidth: w.clientWidth,
+      clientHeight: w.clientHeight,
+    });
+    ui.centerOn = null;
+    if (target) {
+      w.scrollLeft = target.left;
+      w.scrollTop = target.top;
     }
   }
 }
