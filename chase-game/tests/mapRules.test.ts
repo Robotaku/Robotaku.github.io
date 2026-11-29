@@ -14,11 +14,11 @@ describe('京都のルール(追跡者の人数別)', () => {
   const board = getMap('kyoto').board;
   const game = (n: number) => createGame(board, seats(n), mulberry32(1));
 
-  it('追跡者2人は標準の公開(3・8・13・18・24)・ブラック1枚、3人は遅い公開(5・12・19・24)・ブラック5枚', () => {
-    expect(game(2).revealRounds).toEqual([3, 8, 13, 18, 24]);
+  it('追跡者2人は多めの公開(3・7・11・15・19・24)・ブラック1枚、3人は遅い公開(5・12・19・24)・ブラック4枚', () => {
+    expect(game(2).revealRounds).toEqual([3, 7, 11, 15, 19, 24]);
     expect(game(2).players[0].tickets.black).toBe(1);
     expect(game(3).revealRounds).toEqual([5, 12, 19, 24]);
-    expect(game(3).players[0].tickets.black).toBe(5);
+    expect(game(3).players[0].tickets.black).toBe(4);
     expect(game(3).players[0].doubleCards).toBe(2);
   });
 

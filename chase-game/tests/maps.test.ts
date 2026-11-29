@@ -132,3 +132,15 @@ describe('合格基準の検査そのものが正しい(手作りの小さな盤
     expect(cutPointsAndBridges(adj)).toEqual({ articulation: 1, bridges: 3 });
   });
 });
+
+describe('船は、追跡者が通常の手段で行くより近道になっている', () => {
+  it('どのマップでも、船の両端の「船を使わない最短手数」が2以上', async () => {
+    const { distanceMatrix } = await import('../src/game/distance');
+    for (const map of MAPS) {
+      const d = distanceMatrix(map.board);
+      for (const e of map.board.edges.filter((x) => x.mode === 'ferry')) {
+        expect(d[e.a][e.b], `${map.board.title} 船${e.a}-${e.b}`).toBeGreaterThanOrEqual(2);
+      }
+    }
+  });
+});
