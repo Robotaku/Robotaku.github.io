@@ -13,7 +13,7 @@ import { chooseMove } from '../src/game/bot';
 import { mulberry32 } from '../src/game/rng';
 import type { SeatConfig } from '../src/game/types';
 import { MAPS } from '../src/maps';
-import { canStart, hostPanelHtml, lobbyHtml, type LobbyInput } from '../src/ui/online/screens/lobbyScreen';
+import { canStart, hostPanelHtml, isLoopbackUrl, lobbyHtml, type LobbyInput } from '../src/ui/online/screens/lobbyScreen';
 import { type ClientUi, toPlayView, toResultView } from '../src/ui/online/toView';
 import { buildFragment, parseFragment, takeAdminQuery, tokensFromUrl } from '../src/ui/online/tokens';
 import { playViewHtml } from '../src/ui/screens/playScreen';
@@ -113,6 +113,26 @@ describe('ロビーの画面', () => {
     expect(html).toContain('data-act="pick" data-i="1"');
     expect(lobbyHtml(input(lobbyView(seats, 0)))).not.toContain('data-act="pick"');
     expect(html).toContain('http://host:8787/'); // 参加のしかた
+  });
+});
+
+describe('参加のしかたの表示', () => {
+  const seats = [seat({ seat: 0, role: 'fugitive', claimed: true }), seat({ seat: 1, claimed: true })];
+  it('localhost で開いたホストの画面には localhost のURLを案内せず、コンソールの参加用URLを案内する', () => {
+    expect(isLoopbackUrl('http://localhost:8787/')).toBe(true);
+    expect(isLoopbackUrl('http://127.0.0.1:8787/')).toBe(true);
+    expect(isLoopbackUrl('http://[::1]:8787/')).toBe(true);
+    expect(isLoopbackUrl('http://100.101.102.103:8787/')).toBe(false);
+    expect(isLoopbackUrl('http://mypc:8787/')).toBe(false);
+    const html = lobbyHtml(input(lobbyView(seats, null, true), { joinUrl: 'http://localhost:8787/', reissued: { seat: 1, url: 'http://localhost:8787/#t=newTok' } }));
+    expect(html).not.toContain('<code>http://localhost');
+    expect(html).toContain('コンソール');
+    expect(html).toContain('<code>#t=newTok</code>');
+  });
+  it('Tailscale のアドレスで開いているときは、そのURLをそのまま見せる', () => {
+    const html = lobbyHtml(input(lobbyView(seats, null, true), { joinUrl: 'http://100.64.1.2:8787/', reissued: { seat: 1, url: 'http://100.64.1.2:8787/#t=newTok' } }));
+    expect(html).toContain('<code>http://100.64.1.2:8787/</code>');
+    expect(html).toContain('<code>http://100.64.1.2:8787/#t=newTok</code>');
   });
 });
 

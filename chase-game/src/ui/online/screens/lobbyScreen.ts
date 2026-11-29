@@ -33,6 +33,16 @@ export interface LobbyInput {
   showRules: boolean;
 }
 
+/** この端末だけを指すURLか(localhost など。Tailscale の仲間の端末からは開けない) */
+export function isLoopbackUrl(url: string): boolean {
+  try {
+    const h = new URL(url).hostname;
+    return h === 'localhost' || h === '[::1]' || h === '::1' || /^127\./.test(h);
+  } catch {
+    return false;
+  }
+}
+
 /** 名前の最大文字数(サーバーの NAME_MAX と同じ) */
 export const NAME_INPUT_MAX = 16;
 
@@ -104,6 +114,14 @@ function seatRowHtml(inp: LobbyInput, s: SeatView): string {
     </div>`;
 }
 
+/** 作り直した参加用URLの表示。localhost で開いているときは、# 以降だけを見せて付け足し方を案内する */
+function reissuedHtml(r: { seat: number; url: string }, loopback: boolean): string {
+  const head = `席${r.seat + 1}の新しい参加用URLです。その人にだけ送ってください(古いURLは使えなくなりました)。`;
+  if (!loopback) return `<p class="reissued">${head}<br><code>${esc(r.url)}</code></p>`;
+  const frag = r.url.slice(r.url.indexOf('#'));
+  return `<p class="reissued">${head}<br>サーバーのコンソールに表示された参加用のURLの後ろに、次の文字を付けて送ります:<br><code>${esc(frag)}</code></p>`;
+}
+
 function mapPickerHtml(mapId: string): string {
   const options = MAPS.map((m) => `<option value="${esc(m.board.id)}"${m.board.id === mapId ? ' selected' : ''}>${esc(m.board.title)}</option>`).join('');
   return `<label class="map-pick">マップ <select data-field="map" aria-label="マップ">${options}</select></label>`;
@@ -129,7 +147,7 @@ export function lobbyHtml(inp: LobbyInput): string {
         <button class="btn small" data-act="add-bot" ${view.seats.length >= MAX_SEATS ? 'disabled' : ''}>＋Botの席</button>
       </div>
       ${errors.length ? `<ul class="errors">${errors.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
-      ${inp.reissued ? `<p class="reissued">席${inp.reissued.seat + 1}の新しい参加用URL(その人にだけ送ってください。古いURLは使えなくなりました):<br><code>${esc(inp.reissued.url)}</code></p>` : ''}
+      ${inp.reissued ? reissuedHtml(inp.reissued, isLoopbackUrl(inp.joinUrl)) : ''}
       <div class="row center">
         <button class="btn primary big" data-act="start" ${ready && !inp.busy ? '' : 'disabled'}>ゲーム開始</button>
       </div>
@@ -149,8 +167,12 @@ export function lobbyHtml(inp: LobbyInput): string {
     ${adminHtml}
     <section class="card join-hint">
       <h2>参加のしかた</h2>
-      <p>同じ Tailscale のネットワークにいる端末で、次のURLを開いて席を選びます。</p>
-      <p><code>${esc(inp.joinUrl)}</code></p>
+      ${
+        isLoopbackUrl(inp.joinUrl)
+          ? '<p>同じ Tailscale のネットワークにいる端末で、サーバーを起動した画面(コンソール)に表示された「参加用のURL」(100.で始まるアドレスか、MagicDNS の名前)を開いて席を選びます。<br><small>このページの localhost のURLは、この PC でしか開けません。</small></p>'
+          : `<p>同じ Tailscale のネットワークにいる端末で、次のURLを開いて席を選びます。</p>
+      <p><code>${esc(inp.joinUrl)}</code></p>`
+      }
       <p class="note">席に参加すると、URLの「#」のあとに参加用の印が付きます。その状態のURLは自分専用です。</p>
     </section>
     <div class="row center"><button class="btn" data-act="rules">ルールを見る</button></div>
