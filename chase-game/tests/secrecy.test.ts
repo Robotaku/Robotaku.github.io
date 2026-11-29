@@ -12,7 +12,7 @@ import { BOARD } from '../src/game/board';
 import { MAPS } from '../src/maps';
 import { stationLabel } from '../src/ui/format';
 import { chooseMove } from '../src/game/bot';
-import { applyMove, createGame } from '../src/game/rules';
+import { createGame } from '../src/game/rules';
 import { type Rng, mulberry32 } from '../src/game/rng';
 import { describeMove } from '../src/ui/app';
 import { handoffHtml } from '../src/ui/screens/handoffScreen';
@@ -20,35 +20,16 @@ import { playHtml } from '../src/ui/screens/playScreen';
 import { nextScroll } from '../src/ui/scroll';
 import { ui } from '../src/ui/state';
 import type { Board, Difficulty, GameState, SeatConfig } from '../src/game/types';
+import { walk as walkSeats, withOtherSecrets } from './helpers';
 
 const seats = (n: number, chaserDiff: Difficulty): SeatConfig[] => [
   { name: 'A', isBot: false, role: 'fugitive', difficulty: 'normal' },
   ...Array.from({ length: n }, (_, i) => ({ name: `C${i + 1}`, isBot: i > 0, role: 'chaser' as const, difficulty: chaserDiff })),
 ];
 
-/** 逃走者の秘密(位置・チケット・2×・軌跡)だけを、別の値に書き換えた局面 */
-function withOtherSecrets(board: Board, g: GameState, rng: Rng): GameState {
-  const h = structuredClone(g);
-  const taken = new Set(h.players.slice(1).map((p) => p.pos));
-  const choices = board.stations.map((s) => s.id).filter((id) => !taken.has(id) && id !== g.players[0].pos);
-  h.players[0].pos = choices[Math.floor(rng() * choices.length)];
-  h.players[0].tickets = { taxi: Math.floor(rng() * 9), bus: Math.floor(rng() * 9), metro: Math.floor(rng() * 9), black: Math.floor(rng() * 9) };
-  h.players[0].doubleCards = Math.floor(rng() * 4);
-  h.fugitiveTrail = [h.players[0].pos, h.players[0].pos, h.players[0].pos];
-  return h;
-}
-
 /** Bot同士で最後まで進め、手を指す前の各局面で cb を呼ぶ(席が人間でもBotの手で進める) */
 function walk(board: Board, seed: number, n: number, diff: Difficulty, cb: (g: GameState, rng: Rng) => void): number {
-  const rng = mulberry32(seed);
-  let g = createGame(board, seats(n, diff), rng);
-  let count = 0;
-  while (!g.winner && count < 200) {
-    cb(g, mulberry32(seed * 31 + count));
-    g = applyMove(g, board, chooseMove(g, board, rng));
-    count++;
-  }
-  return count;
+  return walkSeats(board, seed, seats(n, diff), cb);
 }
 
 function resetUi(board: Board): void {
