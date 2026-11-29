@@ -127,11 +127,14 @@ export class Net {
 
   /** いまのデータを1回取りに行く */
   async refresh(): Promise<void> {
+    const tok = this.token;
     try {
       const res = await fetch(`api/view${this.query()}`, { cache: 'no-store' });
       if (!res.ok) throw new Error(String(res.status));
       const text = await res.text();
       if (this.polling) this.setOnline(true);
+      // 取りに行っているあいだにトークンが変わった(参加した等)なら、古いトークンで見たデータは捨てる
+      if (tok !== this.token) return;
       this.deliver(text);
     } catch {
       if (this.polling || !this.es || this.es.readyState !== 1) this.setOnline(false);
