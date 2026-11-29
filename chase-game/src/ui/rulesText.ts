@@ -65,11 +65,17 @@ export function rulesModal(): string {
   return `<div class="modal"><div class="modal-body"><h2>ルール</h2>${rulesHtml(ui.board, currentMap())}<button class="btn primary" data-act="rules">閉じる</button></div></div>`;
 }
 
-/** 追跡者の人数ごとの枚数を「2人: 1枚 / 3人: 3枚 …」の形に */
+/** 追跡者の人数ごとの枚数。同じ枚数が続く人数はまとめる(例: 「1〜2人: 1枚 / 3人: 3枚 / 4人以上: 4枚」) */
 function countsText(f: (n: number) => number): string {
-  const parts: string[] = [];
-  for (let n = MIN_SEATS - 1; n <= MAX_SEATS - 1; n++) parts.push(`${n}人: ${f(n)}枚`);
-  return parts.join(' / ');
+  const runs: { from: number; to: number; v: number }[] = [];
+  for (let n = MIN_SEATS - 1; n <= MAX_SEATS - 1; n++) {
+    const last = runs[runs.length - 1];
+    if (last && last.v === f(n)) last.to = n;
+    else runs.push({ from: n, to: n, v: f(n) });
+  }
+  return runs
+    .map((r, i) => `追跡者${r.from === r.to ? `${r.from}人` : i === runs.length - 1 ? `${r.from}人以上` : `${r.from}〜${r.to}人`}: ${r.v}枚`)
+    .join(' / ');
 }
 
 /** 位置が公開される手数。追跡者の人数で変わるマップでは、それぞれ書く */
