@@ -70,11 +70,14 @@ export function fugitiveMove(state: GameState, board: Board, rng: Rng, tuning: F
     return sc;
   };
   /** どのチケットで行くかの良さ(ブラックは温存、通常券は豊富なものを優先) */
-  const ticketScore = (mode: Move['mode'], tickets: Tickets, from: number): number => {
+  const ticketScore = (mode: Move['mode'], tickets: Tickets, from: number, to?: number): number => {
     if (mode === 'black') {
       const near = nearest(from);
       const need = (justRevealed ? 5 : 0) + (near <= 2 ? 5 : near <= 3 ? 2 : 0);
-      return need - 4;
+      // 船は追跡者が使えない近道。タクシー・バス・鉄道で行くより2手以上遠い所へ着けるなら、黒券を使う価値が上がる
+      const isFerry = to !== undefined && adj[from].some((e) => e.mode === 'ferry' && e.to === to);
+      const ferryGain = isFerry ? FERRY_WEIGHT * Math.max(0, dist[from][to!] - 1) : 0;
+      return need + ferryGain - 4;
     }
     return 0.4 * tickets[mode] - 3 * ticketCost(tickets[mode]);
   };
@@ -94,7 +97,7 @@ export function fugitiveMove(state: GameState, board: Board, rng: Rng, tuning: F
   };
   const after = (t: Tickets, mode: Move['mode']): Tickets => ({ ...t, [mode]: t[mode] - 1 });
   const moveScore = (m: Move): number =>
-    destScore(m.to) + ticketScore(m.mode, me.tickets, me.pos) + exitPenalty(m.to, after(me.tickets, m.mode));
+    destScore(m.to) + ticketScore(m.mode, me.tickets, me.pos, m.to) + exitPenalty(m.to, after(me.tickets, m.mode));
 
   const safe = legal.filter((m) => danger(m.to) === 0);
   if (easy && rng() < 0.4) return pick(safe.length ? safe : legal, rng);
@@ -148,10 +151,10 @@ export function fugitiveMove(state: GameState, board: Board, rng: Rng, tuning: F
         const tmp = structuredClone(state);
         tmp.players[idx].pos = m1.to;
         tmp.players[idx].tickets[m1.mode] -= 1;
-        const first = ticketScore(m1.mode, me.tickets, me.pos);
+        const first = ticketScore(m1.mode, me.tickets, me.pos, m1.to);
         for (const m2 of legalMoves(tmp, board, idx)) {
           const plan =
-            destScore(m2.to) + first + ticketScore(m2.mode, tmp.players[idx].tickets, m1.to) +
+            destScore(m2.to) + first + ticketScore(m2.mode, tmp.players[idx].tickets, m1.to, m2.to) +
             exitPenalty(m2.to, after(tmp.players[idx].tickets, m2.mode)) - DOUBLE_CARD_COST;
           if (plan > bestPlan) {
             bestPlan = plan;
@@ -167,6 +170,9 @@ export function fugitiveMove(state: GameState, board: Board, rng: Rng, tuning: F
 
 /** バス・地下鉄で動ける駅への加点(1本あたり) */
 const ESCAPE_WEIGHT = 2.5;
+
+/** 船で近道できる手数(通常の移動との差)あたりの加点 */
+const FERRY_WEIGHT = 2;
 
 /** 2×カードは貴重なので、使う手の点数から引く値と、単手より良いと認める差 */
 const DOUBLE_CARD_COST = 6;

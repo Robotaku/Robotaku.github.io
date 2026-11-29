@@ -1,6 +1,6 @@
-/** 盤面の背景に描く簡易地図(街区・川・公園・ラベル)。路線や駅より下に描く、見た目だけの装飾。 */
+/** オリジナル(練習用)マップの背景に描く簡易地図(街区・川・公園・ラベル)。路線や駅より下に描く、見た目だけの装飾。 */
 
-export function backgroundSvg(): string {
+export function originalBackgroundSvg(): string {
   const blocks: string[] = [];
   for (let x = 20; x < 1000; x += 60) {
     for (let y = 20; y < 700; y += 60) {

@@ -18,7 +18,7 @@ describe('隠し情報が描画に出ない', () => {
     let g = createGame(BOARD, seats, rng);
     let n = 0;
     while (!g.winner && n++ < 100) {
-      const svg = renderBoardSvg({ board: BOARD, pub: publicState(g) });
+      const svg = renderBoardSvg({ board: BOARD, background: '', pub: publicState(g) });
       expect(svg).not.toContain('fugitive-token');
       expect(svg).not.toContain('debug-token');
       g = applyMove(g, BOARD, chooseMove(g, BOARD, rng));
@@ -27,7 +27,7 @@ describe('隠し情報が描画に出ない', () => {
   });
   it('逃走者本人の手番でだけ駒を描く指定ができる', () => {
     const g = createGame(BOARD, seats, mulberry32(1));
-    const svg = renderBoardSvg({ board: BOARD, pub: publicState(g), secretFugitivePos: g.players[0].pos });
+    const svg = renderBoardSvg({ board: BOARD, background: '', pub: publicState(g), secretFugitivePos: g.players[0].pos });
     expect(svg).toContain('fugitive-token');
   });
   it('公開ログに逃走者の位置は、公開ラウンド以外では含まれない', () => {

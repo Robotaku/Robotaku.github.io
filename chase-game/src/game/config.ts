@@ -3,7 +3,7 @@
  * 変更したら、Bot同士の対戦で勝率・終局理由の偏りがないかを確認し、
  * 画面のルール文(ui/rulesText.ts)とREADMEの数字も直すこと。
  */
-import type { Tickets } from './types';
+import type { Board, RuleSet, Tickets } from './types';
 
 /** 逃走者の移動記録の数。これを埋めたあと追跡者が動き終えれば逃走者の勝ち */
 export const MAX_ROUNDS = 24;
@@ -42,6 +42,27 @@ export function doubleCardsFor(chaserCount: number): number {
  */
 export const SPAWN_TOLERANCE = 0.85;
 export const SPAWN_FUGITIVE_WEIGHT = 1;
+
+/**
+ * ルールの標準値(上の定数・関数をまとめたもの)。マップは Board.rules で、一部だけ上書きできる。
+ * ゲームの処理は、定数を直接使わず rulesOf(board) を使うこと。
+ */
+export const DEFAULT_RULES: RuleSet = {
+  maxRounds: MAX_ROUNDS,
+  revealRounds: REVEAL_ROUNDS,
+  chaserTickets: CHASER_TICKETS,
+  fugitiveTickets: FUGITIVE_TICKETS,
+  transferTickets: TRANSFER_TICKETS,
+  blackTickets: blackTicketsFor,
+  doubleCards: doubleCardsFor,
+  spawnTolerance: SPAWN_TOLERANCE,
+  spawnFugitiveWeight: SPAWN_FUGITIVE_WEIGHT,
+};
+
+/** そのマップで使うルールの数値(標準値に、マップの上書きを重ねたもの) */
+export function rulesOf(board: Board): RuleSet {
+  return { ...DEFAULT_RULES, ...board.rules };
+}
 
 export const MIN_SEATS = 2;
 export const MAX_SEATS = 8; // 逃走者1 + 追跡者7

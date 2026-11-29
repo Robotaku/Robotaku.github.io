@@ -3,7 +3,20 @@ import { MAX_SEATS, MIN_SEATS } from '../../game/config';
 import { validateSeats } from '../../game/rules';
 import { esc } from '../format';
 import { rulesModal } from '../rulesText';
+import { MAPS, getMap } from '../../maps';
 import { ui } from '../state';
+
+/** マップ選択(マップが2つ以上あるときだけ出す) */
+function mapPickerHtml(): string {
+  if (MAPS.length < 2) return '';
+  const options = MAPS.map((m) => `<option value="${esc(m.board.id)}"${m.board.id === ui.mapId ? ' selected' : ''}>${esc(m.board.title)}</option>`).join('');
+  return `    <section class="card">
+      <h2>マップ</h2>
+      <select data-field="map" aria-label="マップ">${options}</select>
+      <p class="note">${esc(getMap(ui.mapId).subtitle)}</p>
+    </section>
+`;
+}
 
 export function setupHtml(): string {
   const errors = validateSeats(ui.seats);
@@ -38,7 +51,7 @@ export function setupHtml(): string {
   <main class="screen setup">
     <h1>追跡ゲーム</h1>
     <p class="lead">1台の端末を交代で使う、逃走者 VS 追跡者のボードゲームです。逃走者の位置は追跡者に見えません。</p>
-    <section class="card">
+${mapPickerHtml()}    <section class="card">
       <h2>参加席</h2>
       <div class="presets">
         <span>かんたん設定:</span>

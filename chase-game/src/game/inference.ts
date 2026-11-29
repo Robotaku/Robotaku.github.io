@@ -2,7 +2,6 @@
  * 公開情報だけから、逃走者について推理できること。追跡者Botが使う。
  * (逃走者の本当の位置・チケットは一切見ない。publicState() を通した状態を渡すこと)
  */
-import { FUGITIVE_TICKETS, TRANSFER_TICKETS, blackTicketsFor, doubleCardsFor } from './config';
 import { adjacency } from './rules';
 import type { Board, GameState, Tickets } from './types';
 
@@ -81,10 +80,10 @@ export function possibleFugitiveStations(pub: GameState, board: Board): number[]
  * 追跡者が使ったチケットは逃走者に渡る(公開)。
  */
 export function inferFugitiveTickets(pub: GameState): { tickets: Tickets; doubleCards: number } {
-  const chasers = pub.players.length - 1;
-  const tickets: Tickets = { ...FUGITIVE_TICKETS, black: blackTicketsFor(chasers) };
+  // 最初の枚数・受け渡しの有無は、ゲーム開始時に決まる公開のルール(状態に入っている)
+  const tickets: Tickets = { ...pub.startTickets };
   for (const e of pub.log) tickets[e.mode] -= 1;
-  if (TRANSFER_TICKETS) for (const m of pub.chaserMoves) if (m.mode !== 'black') tickets[m.mode] += 1;
+  if (pub.transferTickets) for (const m of pub.chaserMoves) if (m.mode !== 'black') tickets[m.mode] += 1;
   const doubleEntries = pub.log.filter((e) => e.double).length; // 2×の手は2手とも印が付く(途中なら1手)
-  return { tickets, doubleCards: doubleCardsFor(chasers) - Math.ceil(doubleEntries / 2) };
+  return { tickets, doubleCards: pub.startDoubleCards - Math.ceil(doubleEntries / 2) };
 }
