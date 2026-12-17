@@ -1,12 +1,29 @@
 # Robotaku.github.io
 
-## 🎮 ブラウザで遊べるゲーム
+学習アプリとブラウザゲームをまとめた GitHub Pages サイトです。
 
-インストール不要で、リンクを開くだけで遊べます(スマホ・PC対応)。
+**🏠 ハブページ: https://robotaku.github.io/** (ここから各ページへ移動できます)
 
-| ゲーム | 遊ぶ | 説明 |
-|---|---|---|
-| 🕵️ 追跡ゲーム(スコットランドヤード風) | **[▶ 遊ぶ](https://robotaku.github.io/chase-game/play/)** | 1台の端末を交代で使う、逃走者 VS 追跡者のボードゲーム。人間2人以上+好きな数のBotで遊べます。遊び方・ルールは [chase-game/README.md](chase-game/README.md) |
+## 📂 ページ一覧
+
+| 名前 | URL | ソース | 説明 |
+|---|---|---|---|
+| 🚀 TOEIC 600 Trainer | [/toeic/](https://robotaku.github.io/toeic/) | [toeic/](toeic/) | TOEIC学習アプリ(下記参照) |
+| 🕵️ 追跡ゲーム | [/chase-game/play/](https://robotaku.github.io/chase-game/play/) | [chase-game/](chase-game/README.md) | スコットランドヤード風。人間2人以上+Bot |
+| 🔲 ドット&ボックス | [/dots-and-boxes/play/](https://robotaku.github.io/dots-and-boxes/play/) | [dots-and-boxes/](dots-and-boxes/README.md) | 陣取りゲーム。人間2人以上+Bot |
+
+## 🗂 ディレクトリ構成
+
+```
+/                 ハブページ (index.html, hub.css)
+├── toeic/        TOEIC Trainer 本体 (index.html, app.js, *_data.js ほか)
+├── chase-game/   追跡ゲーム (src=ソース, play/=公開用ビルド)
+└── dots-and-boxes/ ドット&ボックス (src=ソース, play/=公開用ビルド)
+```
+
+ゲームは `npm run build` で `play/` に公開用ファイルが出力されます(詳細は各 README)。
+
+> ⚠️ 以前はルート(`/`)が TOEIC Trainer でしたが、現在は `/toeic/` に移動しました。ブックマークの更新をお願いします。
 
 ---
 
@@ -46,7 +63,7 @@
 
 万が一、実際の動作を確認されたい場合は、お手数ですが以下の手順に沿って**ローカル環境を構築し、ご自身のGoogleクライアントIDに書き換えた上で**アクセスしてください。
 
-詳しくは同封したREADME_SETUP.mdをご参照ください。
+詳しくは同封したtoeic/README_SETUP.mdをご参照ください。
 
 ---
 
