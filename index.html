@@ -2,18 +2,50 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TOEIC 600 — 学習ダッシュボード</title>
-<link rel="stylesheet" href="style.css">
-<script src="https://unpkg.com/lucide@latest"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robotaku ハブ — アプリ&ゲーム一覧</title>
+<link rel="stylesheet" href="hub.css">
 </head>
 <body>
-<div id="app"></div>
+<main class="hub">
+  <header class="hub-header">
+    <h1>Robotaku ハブ</h1>
+    <p class="lead">学習アプリとブラウザゲームの入口です。遊びたいものを選んでください。</p>
+  </header>
 
-<script src="vocab_data.js"></script>
-<script src="grammar_data.js"></script>
-<script src="reading_data.js"></script>
-<script src="listening_data.js"></script>
-<script src="app.js"></script>
+  <section class="hub-section">
+    <h2>📚 学習アプリ</h2>
+    <div class="cards">
+      <a class="card" href="toeic/">
+        <span class="card-icon">🚀</span>
+        <span class="card-title">TOEIC 600 Trainer</span>
+        <span class="card-desc">単語・文法・リスニング・長文読解。Google Drive で進捗を同期。</span>
+        <span class="card-tag">要Googleログイン</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="hub-section">
+    <h2>🎮 ブラウザゲーム</h2>
+    <div class="cards">
+      <a class="card" href="chase-game/play/">
+        <span class="card-icon">🕵️</span>
+        <span class="card-title">追跡ゲーム</span>
+        <span class="card-desc">スコットランドヤード風。逃走者 VS 追跡者。人間2人以上+Bot。</span>
+        <span class="card-tag">2人〜 / スマホ・PC</span>
+      </a>
+      <a class="card" href="dots-and-boxes/play/">
+        <span class="card-icon">🔲</span>
+        <span class="card-title">ドット&amp;ボックス</span>
+        <span class="card-desc">線を引いて箱を囲む陣取りゲーム。人間2人以上+Bot。</span>
+        <span class="card-tag">2人〜 / スマホ・PC</span>
+      </a>
+    </div>
+  </section>
+
+  <footer class="hub-footer">
+    <a href="https://github.com/Robotaku/Robotaku.github.io">GitHub リポジトリ</a>
+  </footer>
+</main>
 </body>
 </html>
