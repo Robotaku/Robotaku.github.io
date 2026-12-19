@@ -43,15 +43,17 @@ Googleは「どのURLからのログイン要求か」を厳密にチェック�
 ターミナルでアプリのフォルダに移動し、簡易サーバーを起動します。
 
 ```bash
-cd toeic-app
+cd toeic   # リポジトリ直下の toeic フォルダ
 python3 -m http.server 8000
 ```
 
-ブラウザで `http://localhost:8000` を開きます（`file://` ではなくこちらを使うこと）。
+ブラウザで `http://localhost:8000/` を開きます（`file://` ではなくこちらを使うこと）。
 
 **選択肢B: 実際にネット上に公開する場合**
 
 Netlify、Vercel、GitHub Pagesなどにこのフォルダをアップロードし、発行されたURL（例: `https://your-app.netlify.app`）を使います。
+
+なお、このリポジトリの公開版は GitHub Pages の `https://robotaku.github.io/toeic/` で配信されています。Googleに登録するのは**オリジン部分のみ**（`https://robotaku.github.io`、パスの `/toeic/` は含めない）です。
 
 どちらの方法を使うにせよ、**そのURL（オリジン）を手順5で正確に登録する必要があります。**
 

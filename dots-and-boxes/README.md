@@ -8,7 +8,8 @@
 ## スマホで遊ぶ
 
 - 公開URL: `https://robotaku.github.io/dots-and-boxes/play/`
-  - GitHub Pages で公開する場合の URL です。公開には、この内容が main ブランチに取り込まれ、リポジトリの Settings → Pages で main ブランチのルートが公開元に設定されている必要があります。
+  - GitHub Pages(main ブランチのルートを公開元に設定)で配信されています。
+- 全ページの入口: [ハブページ](https://robotaku.github.io/)
 - ホーム画面に追加すると、アプリのように全画面で起動できます。
   - iPhone(Safari): 共有ボタン → 「ホーム画面に追加」
   - Android(Chrome): メニュー → 「ホーム画面に追加」または「アプリをインストール」
