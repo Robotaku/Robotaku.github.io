@@ -21,8 +21,9 @@ npm run build    # 型チェックのあと、公開用の静的ファイルを 
 
 ## 公開(GitHub Pages)
 
-- 公開用にビルドした結果を `play/` にコミットしてあります。リポジトリを GitHub Pages で公開している場合、
-  `https://<ユーザー名>.github.io/chase-game/play/` で遊べます(サーバーは不要、静的ファイルだけです)。
+- 公開用にビルドした結果を `play/` にコミットしてあります。GitHub Pages(main ブランチのルートを公開元に設定)で
+  `https://robotaku.github.io/chase-game/play/` から遊べます(サーバーは不要、静的ファイルだけです)。
+- 全ページの入口: [ハブページ](https://robotaku.github.io/)
 - **ソースを変更したら、`npm run build` をやり直して `play/` もコミットしてください。** `play/` はビルド結果なので、直接編集しません。
 - `play/index.html` をファイルとして直接開く(`file://`)と、ブラウザの制限で動かないことがあります。サーバー経由で開いてください。
 
