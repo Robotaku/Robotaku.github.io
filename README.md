@@ -12,6 +12,7 @@
 | 🕵️ 追跡ゲーム | [/chase-game/play/](https://robotaku.github.io/chase-game/play/) | [chase-game/](chase-game/README.md) | スコットランドヤード風。人間2人以上+Bot |
 | 🔲 ドット&ボックス | [/dots-and-boxes/play/](https://robotaku.github.io/dots-and-boxes/play/) | [dots-and-boxes/](dots-and-boxes/README.md) | 陣取りゲーム。人間2人以上+Bot |
 | ⚫ リバーシ | [/reversi/play/](https://robotaku.github.io/reversi/play/) | [reversi/](reversi/README.md) | 8×8の定番ゲーム。Bot対戦(3段階)か2人交代 |
+| 🧩 新しいゲーム(準備中) | [/new-game/play/](https://robotaku.github.io/new-game/play/) | [new-game/](new-game/README.md) | 枠のみ。本体は今後実装(名前は仮) |
 
 ## 🗂 ディレクトリ構成
 
@@ -20,7 +21,8 @@
 ├── toeic/        TOEIC Trainer 本体 (index.html, app.js, *_data.js ほか)
 ├── chase-game/   追跡ゲーム (src=ソース, play/=公開用ビルド)
 ├── dots-and-boxes/ ドット&ボックス (src=ソース, play/=公開用ビルド)
-└── reversi/      リバーシ (src=ソース, play/=公開用ビルド)
+├── reversi/      リバーシ (src=ソース, play/=公開用ビルド)
+└── new-game/     新しいゲームの枠(準備中・名前は仮)
 ```
 
 ゲームは `npm run build` で `play/` に公開用ファイルが出力されます(詳細は各 README)。
