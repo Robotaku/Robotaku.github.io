@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#7a4a1e"/>
+  <!-- 将棋の駒(五角形。上が尖っている) -->
+  <polygon points="256,62 408,168 436,452 76,452 104,168" fill="#f7ecd6" stroke="#4a2c10" stroke-width="10" stroke-linejoin="round"/>
+  <!-- 駒の文字 -->
+  <text x="256" y="356" text-anchor="middle" font-size="230" font-weight="700" fill="#2a1d10" font-family="'Noto Sans JP', 'IPAGothic', 'IPAPGothic', 'Hiragino Sans', sans-serif">将</text>
+</svg>
