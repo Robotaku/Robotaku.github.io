@@ -11,6 +11,7 @@
 | 🚀 TOEIC 600 Trainer | [/toeic/](https://robotaku.github.io/toeic/) | [toeic/](toeic/) | TOEIC学習アプリ(下記参照) |
 | 🕵️ 追跡ゲーム | [/chase-game/play/](https://robotaku.github.io/chase-game/play/) | [chase-game/](chase-game/README.md) | スコットランドヤード風。人間2人以上+Bot |
 | 🔲 ドット&ボックス | [/dots-and-boxes/play/](https://robotaku.github.io/dots-and-boxes/play/) | [dots-and-boxes/](dots-and-boxes/README.md) | 陣取りゲーム。人間2人以上+Bot |
+| ♟ みつよつ将棋 | [/shogi-multi/play/](https://robotaku.github.io/shogi-multi/play/) | [shogi-multi/](shogi-multi/README.md) | 3人・4人で遊べる将棋風。王を取れば勝ち。人間1人以上+Bot |
 
 ## 🗂 ディレクトリ構成
 
@@ -18,7 +19,8 @@
 /                 ハブページ (index.html, hub.css)
 ├── toeic/        TOEIC Trainer 本体 (index.html, app.js, *_data.js ほか)
 ├── chase-game/   追跡ゲーム (src=ソース, play/=公開用ビルド)
-└── dots-and-boxes/ ドット&ボックス (src=ソース, play/=公開用ビルド)
+├── dots-and-boxes/ ドット&ボックス (src=ソース, play/=公開用ビルド)
+└── shogi-multi/  みつよつ将棋 (src=ソース, play/=公開用ビルド)
 ```
 
 ゲームは `npm run build` で `play/` に公開用ファイルが出力されます(詳細は各 README)。
